@@ -221,7 +221,7 @@ body:has(#tray:not([hidden])) .jump{bottom:86px}
 .foot2{background:var(--panel);color:var(--mute);font-size:14px;padding-block:20px 90px}
 .foot2 p{margin:4px 0}
 .sec ul{margin:0;padding-left:1.2em}
-.decknav{position:sticky;top:0;z-index:9;background:var(--forest);border-bottom:1px solid rgb(255 255 255/.12);box-shadow:0 3px 10px rgb(0 0 0/.18)}
+.decknav{position:sticky;top:0;z-index:9;background:var(--forest);border-top:1px solid rgb(255 255 255/.12);border-bottom:1px solid rgb(255 255 255/.12);box-shadow:0 3px 10px rgb(0 0 0/.18)}
 .decknav .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
 .decknav .wrap::-webkit-scrollbar{display:none}
 .decknav button{flex:none;font:inherit;font-size:14px;font-weight:600;color:#eef6f0;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.25);border-radius:99px;padding:6px 13px;min-height:36px;cursor:pointer;white-space:nowrap}
@@ -286,15 +286,6 @@ header p.lede{margin:6px 0 16px}
 </style>
 </head>
 <body>
-<nav class="decknav" aria-label="Jump to a deck"><div class="wrap">
- <button data-jump="go-main">Model cards <b id="n-main"></b></button>
- <button data-jump="go-classic">Classic tests <b id="n-classic"></b></button>
- <button data-jump="go-tool">Toolbox <b id="n-tool"></b></button>
- <button data-jump="go-decide">Decision cards <b id="n-decide"></b></button>
- <button data-jump="go-traps">Traps <b id="n-traps"></b></button>
- <button data-jump="learn">Learn <b id="n-learn"></b></button>
- <button data-jump="top" class="totop" aria-label="Back to the filters">↑ Filters</button>
-</div></nav>
 <header class="pad">
  <div class="wrap">
   <h1>Ecological model cards</h1>
@@ -318,6 +309,15 @@ header p.lede{margin:6px 0 16px}
   </section>
  </div>
 </header>
+<nav class="decknav" aria-label="Jump to a deck"><div class="wrap">
+ <button data-jump="go-main">Model cards <b id="n-main"></b></button>
+ <button data-jump="go-classic">Classic tests <b id="n-classic"></b></button>
+ <button data-jump="go-tool">Toolbox <b id="n-tool"></b></button>
+ <button data-jump="go-decide">Decision cards <b id="n-decide"></b></button>
+ <button data-jump="go-traps">Traps <b id="n-traps"></b></button>
+ <button data-jump="learn">Learn <b id="n-learn"></b></button>
+ <button data-jump="top" class="totop" aria-label="Back to the filters">↑ Filters</button>
+</div></nav>
 <main class="pad">
  <div class="wrap">
   <div class="status" id="go-main"><h2 id="count"></h2><p class="trapalert" id="trapalert" hidden></p><p>Cards say which Ecological Modelling class they come from. Anything not from the lectures is marked "general knowledge". This is an unofficial study aid: see <button class="linkbtn" data-credits>sources &amp; credits</button>.</p></div>
