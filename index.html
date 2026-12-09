@@ -271,6 +271,12 @@ header p.lede{margin:6px 0 16px}
  .fpanel .hidetog{flex:1 1 auto;justify-content:center;font-size:14px}
  .fpanel .clear{flex:0 0 auto}
 }
+.upbtn{position:fixed;right:max(16px,2vw);bottom:18px;z-index:12;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:var(--forest);color:#eef6f0;border:2px solid rgb(255 255 255/.35);box-shadow:0 4px 16px rgb(0 0 0/.3);font:inherit;font-size:11px;font-weight:700;line-height:1;cursor:pointer;animation:upin .2s ease-out}
+.upbtn span{font-size:20px;margin-bottom:1px}
+.upbtn:hover{background:#eef6f0;color:var(--forest)}
+.upbtn[hidden]{display:none}
+@keyframes upin{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:600px){.upbtn{width:50px;height:50px;right:12px;bottom:14px}}
 .tray{position:fixed;left:0;right:0;bottom:0;background:var(--forest);color:#eef6f0;padding:10px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;z-index:10;box-shadow:0 -4px 16px rgb(0 0 0/.2)}
 .tray[hidden]{display:none}
 .tray .slot{display:flex;gap:6px;align-items:center;background:#1d4f3b;border-radius:99px;padding:4px 6px 4px 12px;font-size:14px;font-weight:600}
@@ -346,6 +352,7 @@ header p.lede{margin:6px 0 16px}
 <button class="jump" id="jump" hidden></button>
 <footer class="foot2 pad"><div class="wrap"><p><b>Unofficial study aid.</b> Not an official course resource and not reviewed by the lecturers. Based on Ecological Modelling (2026, Tiago A. Marques) and the course study notes.</p><p><button class="linkbtn" data-credits>Sources &amp; credits</button> · <button class="linkbtn" data-fb="">Flag an error or suggest a card</button></p></div></footer>
 <div class="tray" id="tray" hidden></div>
+<button class="upbtn" id="upbtn" type="button" aria-label="Back to the top" title="Back to the top" hidden><span aria-hidden="true">↑</span>Top</button>
 <div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle"></div></div>
 
 <script>
@@ -437,7 +444,7 @@ function draw(){
  if(hotT.length)ta.innerHTML=`⚠ ${hotT.length} trap${hotT.length>1?'s':''} to watch for with this data: ${hotT.map(([t,i])=>`<button data-trap="${i}">${t.n}</button>`).join(', ')}`;
  const ntr=$('n-traps');if(ntr)ntr.textContent=hotT.length?`${hotT.length} lit`:TRAPS.length;
  const ts=$('trapstatus');if(ts)ts.textContent=(st.r||st.t.length)?(nhot?`${nhot} trap${nhot>1?'s':''} lit by your ticks.`:'None of your ticks lights a trap. The traps without a tick (like Blind AIC) apply to every model.'):'';
- tray.hidden=!st.cmp.length;
+ tray.hidden=!st.cmp.length;upCheck();
  tray.innerHTML=`<b>Compare</b>${st.cmp.map(id=>`<span class="slot">${M[id].n}<button data-x="${id}" aria-label="Remove ${M[id].n}">×</button></span>`).join('')}${st.cmp.length<3?`<span style="font-size:14px;opacity:.8">Pick up to ${3-st.cmp.length} more</span>`:''}<button class="go" id="go" ${st.cmp.length<2?'disabled style="opacity:.5"':''}>Compare ${st.cmp.length} cards</button>`;
  const jp=$('jump');jp.dataset.on=active&&n?'1':'';jp.textContent=n?`See ${n} matching card${n>1?'s':''} ↓`:'';jpCheck();
  const tipT=st.t[st.t.length-1];$('ftip').hidden=!tipT;if(tipT)$('ftip').innerHTML=`<b>${TAGS[tipT]}:</b> ${TIP[tipT]}`;
@@ -626,6 +633,12 @@ const route=()=>{const h=location.hash;if(h.startsWith('#card-')&&M[h.slice(6)])
 addEventListener('hashchange',route);
 draw();route();
 }
+
+/* v11.2 floating back-to-top button: shows after scrolling, sits above the compare tray */
+function upCheck(){const u=document.getElementById('upbtn');if(!u)return;u.hidden=scrollY<600;u.style.bottom=tray.hidden?'':(tray.offsetHeight+14)+'px'}
+const upb=document.getElementById('upbtn');
+addEventListener('scroll',upCheck,{passive:true});addEventListener('resize',upCheck);
+upb.addEventListener('click',()=>{scrollTo({top:0,behavior:'smooth'});upb.blur()});
 
 </script>
 </body>
