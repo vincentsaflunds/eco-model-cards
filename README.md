@@ -16,4 +16,32 @@ Spotted a mistake or missing a model? Use the **Flag an error or suggest a card*
 
 ## How it works
 
-The whole site is one self-contained `index.html` (no build step, no tracking). It is served by GitHub Pages from the `main` branch.
+The site is one self-contained `index.html` (no tracking), served by GitHub Pages from the `main` branch. It is built from the Python and JavaScript sources in `src/`.
+
+| Path | What it holds |
+|---|---|
+| `src/data.py` | Model cards, classic tests, toolbox cards, decision cards, traps, filter tags |
+| `src/learn.py`, `src/quiz.py`, `src/guide.py` | Learn deck lessons, quiz questions, the "Not sure? Start here" guide |
+| `src/examples.py`, `src/exdata.json`, `src/examples/*.R` | Worked examples (simulated data, made by the R scripts) |
+| `src/figs.py`, `src/exfig.py` | Small figures and example plots |
+| `src/app.js`, `src/template.html` | The page's script and layout |
+| `src/tests/run_card_code.R` | Runs the R code from every card on simulated data |
+| `web/make_web.py` | Turns the build into the website version (feedback goes to GitHub issues) |
+
+## Editing and building
+
+Edit the files in `src/`, then from the repository root run:
+
+```sh
+sh build.sh
+```
+
+This checks the card ids and links, builds `build/artifact.html`, and writes the website to `index.html`. Commit `index.html` together with your source changes.
+
+To check that the R code on the cards still runs:
+
+```sh
+Rscript src/tests/run_card_code.R
+```
+
+Every card prints `RESULT <card>: OK` or the error it hit.
