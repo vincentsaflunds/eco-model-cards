@@ -114,3 +114,8 @@ S['lmm'] += '''\nlibrary(glmmTMB); d$site <- d$plot; d$effort <- runif(nrow(d), 
 S['surv'] += '''\nnests$site <- factor(rep(1:12, 10))'''
 S['scr'] = S['scr'].replace('popn = list(D = 0.05, buffer = 2000), noccasions = 5', 'popn = list(D = 0.05, buffer = 2000), detectpar = list(g0 = 0.3, sigma = 250), noccasions = 5')
 S['ml'] = S['ml'].replace('d <- data.frame(present = rbinom(300, 1, .4), matrix(rnorm(300*7), 300))', 'X <- matrix(rnorm(300*7), 300); d <- data.frame(present = rbinom(300, 1, plogis(X[, 1] - X[, 2] + 0.5*X[, 3]^2)), X)')
+S['nmixopen'] = '''library(unmarked); sc <- data.frame(forest = runif(60)); N <- matrix(0, 60, 6); N[, 1] <- rpois(60, exp(1 + sc$forest))
+for (t in 2:6) N[, t] <- rbinom(60, N[, t-1], .8) + rpois(60, 1)
+counts <- matrix(rbinom(60*18, N[, rep(1:6, each = 3)], .5), 60, 18); ysc <- list(year = matrix(rep(1:6, each = 60), 60, 6))'''
+S['car'] = '''library(sf); library(spdep); library(mgcv); g <- st_make_grid(st_as_sfc(st_bbox(c(xmin = 0, ymin = 0, xmax = 10, ymax = 10))), n = c(10, 10))
+regions <- st_sf(geometry = g); regions$forest <- runif(100); regions$area_km2 <- runif(100, 20, 60); regions$hares <- rpois(100, regions$area_km2/10)'''

@@ -1007,3 +1007,41 @@ M['ml']['code'] = M['ml']['code'].replace('dismo::gbm.step(data = d, gbm.x = 2:8
     'dismo::gbm.step(data = d, gbm.x = 2:8, gbm.y = 1, family = "bernoulli",\n                tree.complexity = 3, learning.rate = 0.005)\n# if it says "restart model with a smaller learning rate", lower learning.rate')
 assert 'learning.rate' in M['ml']['code']
 M['ml']['gk'] = M['ml']['gk'] + ['The tree.complexity and learning.rate values']
+
+# v16 (2026-12-10): two general-knowledge cards Vincent asked for (not in the lectures)
+M['nmixopen'] = C(n='Multi-season N-mixture', a='Open-population N-mixture, Dail-Madsen', r=['count', 'time'], h=['rv', 'det', 'tm', 'od', 'zero'], d=5,
+ w='Repeated counts over several seasons, to follow how many animals there are while correcting for the ones you miss.',
+ use='The same sites counted a few times within each season, over several seasons or years. You want the trend, or survival and new arrivals (recruitment), not just the number of animals seen.',
+ as_=['Closed within a season: no animals arrive or leave between the repeat counts of one season',
+      'Between seasons, animals at a site survive (ω, omega) and new ones arrive (γ, gamma)',
+      'Each animal is seen independently with the same chance, and nobody is counted twice in one visit'],
+ br='Few sites or few seasons make survival and new arrivals hard to tell apart, and estimates can run off to huge numbers. Animals moving between sites break the model. A K (the upper limit for abundance) that is too small cuts the estimates short.',
+ chk='Refit with a bigger K: the estimates should not change. Check the fit with a parametric bootstrap (unmarked::parboot). As a sanity check, compare with a closed N-mixture model fitted to each season.',
+ pkg='unmarked',
+ code='umf <- unmarkedFramePCO(y = counts, siteCovs = sc,\n        yearlySiteCovs = ysc, numPrimary = 6)   # 6 seasons\nfit <- pcountOpen(lambdaformula = ~ forest,  # abundance in season 1\n                  gammaformula = ~ 1,        # new arrivals\n                  omegaformula = ~ 1,        # survival\n                  pformula = ~ year,         # detection may change\n                  data = umf, K = 40)\n# only a trend in abundance: dynamics = "trend"',
+ rel=['nmix', 'dynocc', 'ss', 'cjs'],
+ fun='Royle published the N-mixture model in 2004; Dail and Madsen made it "open" in 2011, so the same idea can now follow a population through the years.',
+ src=[], gk=['This whole card: multi-season N-mixture models are not covered in the lectures'], dec=['detect'])
+
+M['car'] = C(n='CAR model for areas', a='Conditional autoregressive, BYM, Markov random field', r=['count', 'bin', 'cont'], h=['sp', 're', 'eff'], d=4,
+ w='For data per area (municipalities, atlas squares): neighbouring areas share a random effect, so they are allowed to be alike.',
+ use='Each value belongs to an area with borders, not to a point: hares per municipality, cases per county, presence per atlas square. Neighbouring areas are more alike than your predictors explain.',
+ as_=['Who neighbours whom is decided in advance, usually "shares a border"',
+      'Leftover variation is similar between neighbours',
+      'Areas of different size need an offset for area or effort'],
+ br='The neighbour rule treats a tiny and a huge neighbour the same, so very uneven areas fit badly. Areas with no neighbours (islands) need special care. A patchy predictor can overlap with the spatial effect, so its estimate can change a lot when you add the CAR term (spatial confounding).',
+ chk="Moran's I of the residuals (spdep::moran.test) before and after adding the CAR term, and a map of the residuals. Check that every area has at least one neighbour (spdep::card(nb) > 0).",
+ pkg='spdep, CARBayes, mgcv',
+ code='library(spdep)\nnb <- poly2nb(regions)                 # who shares a border\nglm_fit <- glm(hares ~ forest + offset(log(area_km2)),\n               family = poisson, data = regions)\nmoran.test(residuals(glm_fit), nb2listw(nb))   # leftover pattern?\n# Bayesian CAR (Leroux), with CARBayes:\nCARBayes::S.CARleroux(hares ~ forest + offset(log(area_km2)),\n    family = "poisson", data = regions, W = nb2mat(nb, style = "B"),\n    burnin = 2000, n.sample = 12000)\n# the same idea in mgcv (intrinsic CAR = Markov random field):\nregions$id <- factor(1:nrow(regions)); names(nb) <- levels(regions$id)\ngam(hares ~ forest + s(id, bs = "mrf", xt = list(nb = nb)) +\n      offset(log(area_km2)), family = poisson, data = regions, method = "REML")',
+ rel=['sglmm', 'gam', 'lmm', 'pois'],
+ fun='The CAR idea comes from Julian Besag (1974). The BYM model (Besag, York and Mollié 1991) became the standard way to map disease risk, and ecologists use the same model for atlas squares and hunting districts.',
+ src=[], gk=['This whole card: area-based (CAR) models are only mentioned in passing in the lectures'])
+
+M['nmix']['rel'] = M['nmix']['rel'] + ['nmixopen']
+M['dynocc']['rel'] = M['dynocc']['rel'] + ['nmixopen']
+M['sglmm']['rel'] = M['sglmm']['rel'] + ['car']
+for _t in TRAPS:
+    if _t['n'] == 'Spatial autocorrelation' and 'car' not in _t['fix']: _t['fix'].append('car')
+    if _t['n'] == 'Imperfect detection' and 'nmixopen' not in _t['fix']: _t['fix'].append('nmixopen')
+GROUPS[0]['cards'].append('car')
+GROUPS[1]['cards'].append('nmixopen')

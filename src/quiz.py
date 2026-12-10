@@ -232,3 +232,18 @@ Q(q='Dolphin groups seen from a ship, with distances. Rough seas (Beaufort scale
        'nmix': 'N-mixture needs repeated counts at the same places, not distances.',
        'occ': 'Occupancy uses detected / not detected; you have distances and want density.',
        'pois': 'Counts alone ignore the dolphins missed far from the ship and in rough seas.'}, src=['T08', 'SN'])
+
+# v16: general-knowledge cards (not in the lectures)
+Q(q='Volunteers counted calling natterjack toads three times each spring at 60 ponds for 8 years. The ponds are slowly getting overgrown, and you want to know whether the toads are declining.',
+  opts=['nmixopen', 'pois', 'nmix', 'dynocc'], a='nmixopen',
+  why={'nmixopen': 'Yes. Repeat counts within each spring estimate detection, and the multi-season model follows abundance across the years, so "fewer toads" and "harder to hear" are kept apart.',
+       'pois': 'A Poisson GLM of counts on year mixes up a real decline with toads that are just harder to hear in overgrown ponds.',
+       'nmix': 'A closed N-mixture model covers one season. Fitting it year by year works as a check, but it does not model survival and new arrivals between years.',
+       'dynocc': 'Dynamic occupancy needs seen / not seen and estimates sites gained or lost, not how many toads there are.'}, src=[])
+
+Q(q='You have the number of roe deer shot in each of 120 hunting districts, and the forest cover of each district. Neighbouring districts have similar numbers.',
+  opts=['car', 'pois', 'lmm', 'csr'], a='car',
+  why={'car': 'Yes. One value per area, and neighbours are alike: a CAR model gives neighbouring districts a shared random effect. Add an offset for district area.',
+       'pois': 'A Poisson GLM treats 120 districts as independent, so its intervals are too narrow and "significant" effects appear too often.',
+       'lmm': 'A random effect per district does not know which districts are neighbours, and with one value per district it only adds extra spread.',
+       'csr': 'Point-process models are for point locations, not counts per area.'}, src=[])

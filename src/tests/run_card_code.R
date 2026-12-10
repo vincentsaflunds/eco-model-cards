@@ -416,3 +416,31 @@ wilcox.test(y ~ group, data = d)
 kruskal.test(y ~ group, data = d)
 # approximately: lm(rank(y) ~ group, data = d)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT ranks:", res, "\n") })
+cat("\n=== nmixopen\n"); local({ set.seed(2); res <- tryCatch({ library(unmarked); sc <- data.frame(forest = runif(60)); N <- matrix(0, 60, 6); N[, 1] <- rpois(60, exp(1 + sc$forest))
+for (t in 2:6) N[, t] <- rbinom(60, N[, t-1], .8) + rpois(60, 1)
+counts <- matrix(rbinom(60*18, N[, rep(1:6, each = 3)], .5), 60, 18); ysc <- list(year = matrix(rep(1:6, each = 60), 60, 6))
+umf <- unmarkedFramePCO(y = counts, siteCovs = sc,
+        yearlySiteCovs = ysc, numPrimary = 6)   # 6 seasons
+fit <- pcountOpen(lambdaformula = ~ forest,  # abundance in season 1
+                  gammaformula = ~ 1,        # new arrivals
+                  omegaformula = ~ 1,        # survival
+                  pformula = ~ year,         # detection may change
+                  data = umf, K = 40)
+# only a trend in abundance: dynamics = "trend"
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT nmixopen:", res, "\n") })
+cat("\n=== car\n"); local({ set.seed(2); res <- tryCatch({ library(sf); library(spdep); library(mgcv); g <- st_make_grid(st_as_sfc(st_bbox(c(xmin = 0, ymin = 0, xmax = 10, ymax = 10))), n = c(10, 10))
+regions <- st_sf(geometry = g); regions$forest <- runif(100); regions$area_km2 <- runif(100, 20, 60); regions$hares <- rpois(100, regions$area_km2/10)
+library(spdep)
+nb <- poly2nb(regions)                 # who shares a border
+glm_fit <- glm(hares ~ forest + offset(log(area_km2)),
+               family = poisson, data = regions)
+moran.test(residuals(glm_fit), nb2listw(nb))   # leftover pattern?
+# Bayesian CAR (Leroux), with CARBayes:
+CARBayes::S.CARleroux(hares ~ forest + offset(log(area_km2)),
+    family = "poisson", data = regions, W = nb2mat(nb, style = "B"),
+    burnin = 2000, n.sample = 12000)
+# the same idea in mgcv (intrinsic CAR = Markov random field):
+regions$id <- factor(1:nrow(regions)); names(nb) <- levels(regions$id)
+gam(hares ~ forest + s(id, bs = "mrf", xt = list(nb = nb)) +
+      offset(log(area_km2)), family = poisson, data = regions, method = "REML")
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT car:", res, "\n") })

@@ -134,7 +134,8 @@ def est(p):
 
 def bars(p):
     W, H, L, R, T, B = 320, 220, 44, 8, 10, 40
-    cats = p['cats']; ser = p['series']; n = len(cats); m = len(ser)
+    L1 = lambda x: x if isinstance(x, list) else [x]   # clean() unboxes one-category plots
+    cats = L1(p['cats']); ser = [dict(sr, v=L1(sr['v'])) for sr in p['series']]; n = len(cats); m = len(ser)
     top = max(max(s['v']) for s in ser) * 1.08
     px0 = lambda i: L + i * (W - L - R) / n
     bw = (W - L - R) / n * 0.8 / m

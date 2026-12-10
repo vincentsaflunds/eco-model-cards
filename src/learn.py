@@ -313,3 +313,4 @@ for k, extra in {'pois': ['offset'], 'nb': ['offset'], 'dsm': ['offset', 'basis'
                  'logit': ['glmparts'], 'lmm': ['pooling', 'nested'], 'gamm': ['pooling', 'basis'], 'slr': ['sim'],
                  'ttest1': ['df'], 'rmanova': ['nested']}.items():
     LEARN_FOR[k] = LEARN_FOR[k] + extra
+LEARN_FOR.update({'nmixopen': ['aic', 'sim'], 'car': ['acf', 'mixed']})

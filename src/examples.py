@@ -206,3 +206,14 @@ EXT['mvglm'] = E(t='Does grazing change the beetle community?',
  story='30 beetle species counted in 20 grazed and 20 ungrazed plots, 100 simulated studies of each kind. Plots differ in ways that affect all species at once. The community test here is a permutation test of the same idea as anova(manyglm).',
  wcode='for each species: glm.nb(y ~ grazing)', rcode='anova(manyglm(Y ~ grazing), p.uni = "adjusted")',
  take='When grazing does nothing, 30 separate tests still found at least one "significant" species in {fpw}% of studies; one community test did so in {fpr}%. When 3 species really respond (3 times more common), the community test detects it in {pwr}% of studies. Adjusting the 30 p-values (Holm) helps, but still gave {holm0}% false alarms, because single-species tests with 20 plots per group are a bit too optimistic.')
+
+EXT['nmixopen'] = E(t='Are the natterjack toads declining?',
+ story='60 ponds, each counted 3 times every spring for 6 years. The real population is stable, but reeds grow in, so the chance of seeing each toad drops from 0.6 to 0.3. The model was fitted by hand here with the same likelihood pcountOpen uses.',
+ wcode='glm(count ~ year, family = poisson)', rcode='pcountOpen(~ 1, ~ 1, ~ 1, ~ year, data = umf)',
+ take='Raw counts change by {glm}% from year 1 to 6 (95% CI {glo} to {ghi}%), so a Poisson GLM reports a crash. The multi-season N-mixture model sees that detection fell from {p1} to {p6} and estimates a change of {est}% (95% CI {lo} to {hi}%): no sign of a decline. Fewer toads seen is not the same as fewer toads.')
+
+EXT['car'] = E(t='Do hares like forest?',
+ story='Hare counts in 100 municipalities on a grid, in 200 simulated landscapes. Forest cover has no effect at all, but hares and forest are both patchy, so neighbouring municipalities are alike.',
+ wcode='glm(hares ~ forest, family = poisson)', rcode='gam(hares ~ forest + s(id, bs = "mrf", xt = list(nb = nb)), family = poisson)',
+ take='The Poisson GLM treats 100 municipalities as 100 independent facts and finds a "significant" forest effect in {fpw}% of landscapes. A negative binomial GLM allows extra spread but still does so in {fpnb}%. The CAR model lets neighbours share a random effect and does so in {fpr}%, close to the 5% a test promises.')
+
