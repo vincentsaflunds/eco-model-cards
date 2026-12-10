@@ -1002,3 +1002,8 @@ M['scr']['code'] = M['scr']['code'].replace('mask <- make.mask(traps(ch), buffer
     'mask <- make.mask(traps(ch), buffer = 2000)\nmask <- addCovariates(mask, forest_map)   # forest value at each mask point\n')
 assert 'addCovariates' in M['scr']['code']
 M['scr']['gk'] = M['scr']['gk'] + ['The addCovariates line']
+# gbm.step gives up on small or noisy data with its default learning rate (found in the PC test run)
+M['ml']['code'] = M['ml']['code'].replace('dismo::gbm.step(data = d, gbm.x = 2:8, gbm.y = 1, family = "bernoulli")',
+    'dismo::gbm.step(data = d, gbm.x = 2:8, gbm.y = 1, family = "bernoulli",\n                tree.complexity = 3, learning.rate = 0.005)\n# if it says "restart model with a smaller learning rate", lower learning.rate')
+assert 'learning.rate' in M['ml']['code']
+M['ml']['gk'] = M['ml']['gk'] + ['The tree.complexity and learning.rate values']

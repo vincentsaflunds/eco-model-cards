@@ -105,3 +105,12 @@ steps <- random_steps(steps(trk)); steps$forest <- runif(nrow(steps)); steps$sl_
 pts <- data.frame(used = rbinom(200, 1, .3), forest = runif(200), elevation = rnorm(200))'''
 S['sdm'] = '''d <- data.frame(temp = rnorm(200, 15, 3), forest = runif(200)); d$present <- rbinom(200, 1, plogis(-10 + .6*d$temp + d$forest))
 env <- data.frame(temp = rnorm(300, 15, 3), forest = runif(300)); pa <- rbinom(300, 1, .3)'''
+
+# v15 fixes after the first full run on a PC (2026-12-10): test data for the extra example lines
+S['gls'] += '''\nriver$site <- factor(rep(c("A","B","C"), length.out = 300))'''
+S['tweedie'] += '''\nlibrary(glmmTMB); d$site <- factor(rep(1:20, 10)); d$effort <- runif(200, 0.5, 2)'''
+S['gam'] += '''\nd <- data.frame(x_km = runif(200, 0, 50), y_km = runif(200, 0, 50), effort = runif(200, 0.5, 2)); d$count <- rnbinom(200, mu = d$effort*exp(1 + sin(d$x_km/10)), size = 2)'''
+S['lmm'] += '''\nlibrary(glmmTMB); d$site <- d$plot; d$effort <- runif(nrow(d), 0.5, 2); d$count <- rnbinom(nrow(d), mu = d$effort*exp(1 + .3*(d$treatment == "thinned") + rnorm(36, 0, .4)[d$plot]), size = 2)'''
+S['surv'] += '''\nnests$site <- factor(rep(1:12, 10))'''
+S['scr'] = S['scr'].replace('popn = list(D = 0.05, buffer = 2000), noccasions = 5', 'popn = list(D = 0.05, buffer = 2000), detectpar = list(g0 = 0.3, sigma = 250), noccasions = 5')
+S['ml'] = S['ml'].replace('d <- data.frame(present = rbinom(300, 1, .4), matrix(rnorm(300*7), 300))', 'X <- matrix(rnorm(300*7), 300); d <- data.frame(present = rbinom(300, 1, plogis(X[, 1] - X[, 2] + 0.5*X[, 3]^2)), X)')

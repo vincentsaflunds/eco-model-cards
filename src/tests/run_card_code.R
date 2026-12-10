@@ -10,6 +10,7 @@ lm(biomass ~ nitrogen, data = bio)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT lm:", res, "\n") })
 cat("\n=== gls\n"); local({ set.seed(2); res <- tryCatch({ library(nlme); river <- data.frame(date = as.Date("2020-01-01") + 0:299, temp = rnorm(300, 15, 3), flow = rlnorm(300, 2, .3))
 river$oxygen <- 9 - 0.1*river$temp + as.numeric(arima.sim(list(ar = .7), 300))
+river$site <- factor(rep(c("A","B","C"), length.out = 300))
 fit <- gls(oxygen ~ temp + log(flow) + date,
            correlation = corAR1(form = ~ as.numeric(date)),
            data = river)
@@ -25,6 +26,7 @@ fit <- glm(abundance ~ log_area + grazing,
 exp(coef(fit))   # ratios of expected abundance
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT gamma:", res, "\n") })
 cat("\n=== tweedie\n"); local({ set.seed(2); res <- tryCatch({ library(mgcv); d <- data.frame(depth = runif(200, 0, 100)); d$biomass <- rTweedie(exp(1 + d$depth/50), p = 1.5, phi = 2)
+library(glmmTMB); d$site <- factor(rep(1:20, 10)); d$effort <- runif(200, 0.5, 2)
 gam(biomass ~ s(depth), family = tw(), method = "REML", data = d)
 # two-part: binomial for (biomass > 0), then Gamma for the positives
 # with random effects and unequal effort:
@@ -62,6 +64,7 @@ survreg(Surv(days, died) ~ habitat, data = d)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT cens:", res, "\n") })
 cat("\n=== gam\n"); local({ set.seed(2); res <- tryCatch({ library(mgcv); birds <- data.frame(log_area = rnorm(80, 2, 1.5), grazing = factor(sample(1:5, 80, TRUE)))
 birds$abundance <- rgamma(80, shape = 5, rate = 5/exp(2 + .3*sin(birds$log_area)))
+d <- data.frame(x_km = runif(200, 0, 50), y_km = runif(200, 0, 50), effort = runif(200, 0.5, 2)); d$count <- rnbinom(200, mu = d$effort*exp(1 + sin(d$x_km/10)), size = 2)
 gam(abundance ~ s(log_area, k = 6) + grazing,
     family = Gamma(link = "log"), method = "REML", data = birds)
 # cyclic smooth, end of year joins the start:
@@ -77,6 +80,7 @@ cat("\n=== lmm\n"); local({ set.seed(2); res <- tryCatch({ library(lme4); d <- e
 d$height_gain <- 5 + .5*d$year + rnorm(36)[d$plot] + rnorm(nrow(d))
 d$wetland <- factor(rep(1:36, each = 6)); d$restored <- rep(rbinom(36,1,.5), each = 6); d$water_depth <- rnorm(nrow(d))
 d$present <- rbinom(nrow(d), 1, plogis(-0.5 + d$restored + 0.3*d$water_depth + rnorm(36)[d$wetland]))
+library(glmmTMB); d$site <- d$plot; d$effort <- runif(nrow(d), 0.5, 2); d$count <- rnbinom(nrow(d), mu = d$effort*exp(1 + .3*(d$treatment == "thinned") + rnorm(36, 0, .4)[d$plot]), size = 2)
 lmer(height_gain ~ year * treatment + (1 | plot), data = d)
 glmer(present ~ restored + water_depth + (1 | wetland),
       family = binomial, data = d)
@@ -254,7 +258,7 @@ dd <- make.design.data(pd)
 mark(pd, dd, model.parameters = list(Phi = list(formula = ~ time)))
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT cjs:", res, "\n") })
 cat("\n=== scr\n"); local({ set.seed(2); res <- tryCatch({ library(secr); old <- setwd(tempdir()); on.exit(setwd(old)); tr <- make.grid(6, 6, spacing = 500, detector = "multi")
-sim <- sim.capthist(tr, popn = list(D = 0.05, buffer = 2000), noccasions = 5); write.capthist(sim, "scr")
+sim <- sim.capthist(tr, popn = list(D = 0.05, buffer = 2000), detectpar = list(g0 = 0.3, sigma = 250), noccasions = 5); write.capthist(sim, "scr")
 file.copy(list.files(pattern = "^scr.*capt"), "captures.txt", overwrite = TRUE); file.copy(list.files(pattern = "^scr.*trap"), "traps.txt", overwrite = TRUE)
 forest_map <- make.mask(tr, buffer = 2500); covariates(forest_map) <- data.frame(forest = runif(nrow(forest_map)))
 ch <- read.capthist("captures.txt", "traps.txt")
@@ -289,6 +293,7 @@ nominal_test(fit)   # proportional odds check
 clmm(cover ~ grazing + (1 | site), data = d)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT ordinal:", res, "\n") })
 cat("\n=== surv\n"); local({ set.seed(2); res <- tryCatch({ nests <- data.frame(habitat = factor(rep(c("open","forest"), 60)), height = runif(120, 0, 5)); t0 <- rexp(120, ifelse(nests$habitat=="open", 1/15, 1/30)); nests$failed <- as.numeric(t0 < 28); nests$days <- pmin(t0, 28)
+nests$site <- factor(rep(1:12, 10))
 library(survival)
 km <- survfit(Surv(days, failed) ~ habitat, data = nests)
 plot(km)          # Kaplan-Meier curves
@@ -333,9 +338,11 @@ glm(present ~ temp + forest, family = binomial, data = d)
 maxnet::maxnet(p = pa, data = env)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT sdm:", res, "\n") })
 cat("\n=== ml\n"); local({ set.seed(2); res <- tryCatch({ train <- data.frame(present = rbinom(200, 1, .4), a = rnorm(200), b = rnorm(200))
-d <- data.frame(present = rbinom(300, 1, .4), matrix(rnorm(300*7), 300))
+X <- matrix(rnorm(300*7), 300); d <- data.frame(present = rbinom(300, 1, plogis(X[, 1] - X[, 2] + 0.5*X[, 3]^2)), X)
 randomForest::randomForest(factor(present) ~ ., data = train)
-dismo::gbm.step(data = d, gbm.x = 2:8, gbm.y = 1, family = "bernoulli")
+dismo::gbm.step(data = d, gbm.x = 2:8, gbm.y = 1, family = "bernoulli",
+                tree.complexity = 3, learning.rate = 0.005)
+# if it says "restart model with a smaller learning rate", lower learning.rate
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT ml:", res, "\n") })
 cat("\n=== ttest1\n"); local({ set.seed(2); res <- tryCatch({ d <- data.frame(biomass = rnorm(30, 200, 60))
 t.test(d$biomass, mu = 250)
