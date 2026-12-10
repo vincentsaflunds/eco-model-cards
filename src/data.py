@@ -997,3 +997,8 @@ _add('nb', plus_use=' It is also the first model to try when you see lots of zer
 for _t in TRAPS:
     if _t['n'] == 'Too many zeros?' and 'nb' not in _t['fix']: _t['fix'].insert(0, 'nb')
 TAGS['rv'] = 'Repeat visits to check detection'
+# the D ~ forest model needs a forest value at every mask point (found while writing the card test)
+M['scr']['code'] = M['scr']['code'].replace('mask <- make.mask(traps(ch), buffer = 2000)\n',
+    'mask <- make.mask(traps(ch), buffer = 2000)\nmask <- addCovariates(mask, forest_map)   # forest value at each mask point\n')
+assert 'addCovariates' in M['scr']['code']
+M['scr']['gk'] = M['scr']['gk'] + ['The addCovariates line']

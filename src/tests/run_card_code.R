@@ -1,4 +1,5 @@
 options(warn = 1); set.seed(1)
+# Each card prints "RESULT <card>: OK" or the error it hit. Missing packages show as errors.
 cat("\n=== lm\n"); local({ set.seed(2); res <- tryCatch({ lagartos <- data.frame(comp = runif(40, 5, 15)); lagartos$peso <- 11.72 + 1.2*lagartos$comp + rnorm(40, 0, 2)
 bio <- data.frame(nitrogen = factor(rep(c("ambient","enriched"), 20))); bio$biomass <- 200 + 40*(bio$nitrogen=="enriched") + rnorm(40,0,30)
 fit <- lm(peso ~ comp, data = lagartos)
@@ -14,6 +15,8 @@ fit <- gls(oxygen ~ temp + log(flow) + date,
            data = river)
 acf(residuals(fit, type = "normalized"))
 # irregular times: corCAR1(form = ~ time)
+# spread that differs between sites or grows with a covariate:
+gls(oxygen ~ temp, weights = varIdent(form = ~ 1 | site), data = river)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT gls:", res, "\n") })
 cat("\n=== gamma\n"); local({ set.seed(2); res <- tryCatch({ birds <- data.frame(log_area = rnorm(56, 2, 1.5), grazing = factor(sample(1:5, 56, TRUE)))
 birds$abundance <- rgamma(56, shape = 5, rate = 5/exp(2 + .2*birds$log_area))
@@ -24,12 +27,29 @@ exp(coef(fit))   # ratios of expected abundance
 cat("\n=== tweedie\n"); local({ set.seed(2); res <- tryCatch({ library(mgcv); d <- data.frame(depth = runif(200, 0, 100)); d$biomass <- rTweedie(exp(1 + d$depth/50), p = 1.5, phi = 2)
 gam(biomass ~ s(depth), family = tw(), method = "REML", data = d)
 # two-part: binomial for (biomass > 0), then Gamma for the positives
+# with random effects and unequal effort:
+glmmTMB(biomass ~ depth + (1 | site) + offset(log(effort)),
+        family = tweedie, data = d)
+# two-part (hurdle Gamma) with random effects:
+glmmTMB(biomass ~ depth + (1 | site), ziformula = ~ depth,
+        family = ziGamma(link = "log"), data = d)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT tweedie:", res, "\n") })
 cat("\n=== qreg\n"); local({ set.seed(2); res <- tryCatch({ library(quantreg); birds <- data.frame(food_index = runif(200), drought = factor(sample(c("no","yes"), 200, TRUE))); birds$mass_g <- 20 + 10*birds$food_index + rnorm(200, 0, 1 + 3*birds$food_index)
 fit <- rq(mass_g ~ food_index * drought,
           tau = c(0.1, 0.5, 0.9), data = birds)
 summary(fit, se = "boot")
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT qreg:", res, "\n") })
+cat("\n=== gamlss\n"); local({ set.seed(2); res <- tryCatch({ library(gamlss); birds <- data.frame(food_index = runif(200), drought = factor(sample(c("no","yes"), 200, TRUE))); birds$mass_g <- 20 + 10*birds$food_index + rnorm(200, 0, 1 + 3*birds$food_index)
+feeding <- data.frame(nest = factor(rep(1:30, each = 8)), food_index = runif(240)); pos <- rbinom(240, 1, plogis(-0.5 + 2*feeding$food_index))
+feeding$prey_g <- ifelse(pos == 1, rgamma(240, shape = 3, rate = 3/exp(1 + feeding$food_index)), 0)
+gamlss(mass_g ~ food_index + drought,
+       sigma.formula = ~ food_index + drought,
+       family = NO, data = birds)
+# exact zeros plus positive amounts (zero-adjusted Gamma): grams of prey
+# brought to each nest per hour, often exactly 0, repeated visits per nest:
+gamlss(prey_g ~ food_index + random(nest), nu.formula = ~ food_index,
+       family = ZAGA, data = feeding)
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT gamlss:", res, "\n") })
 cat("\n=== cens\n"); local({ set.seed(2); res <- tryCatch({ water <- data.frame(site = factor(rep(c("A","B","C"), each = 30))); true <- rlnorm(90, log(0.3) + (water$site=="B"), 0.8)
 water$detected <- as.numeric(true > 0.2); water$conc <- ifelse(water$detected == 1, true, 0.2)
 d <- data.frame(habitat = factor(rep(c("open","forest"), 50))); t0 <- rexp(100, ifelse(d$habitat=="open", 1/20, 1/40)); d$died <- as.numeric(t0 < 60); d$days <- pmin(t0, 60)
@@ -46,6 +66,12 @@ gam(abundance ~ s(log_area, k = 6) + grazing,
     family = Gamma(link = "log"), method = "REML", data = birds)
 # cyclic smooth, end of year joins the start:
 s(day_of_year, bs = "cc")
+# 2D surface, different units (depth x temperature):
+te(depth, temp)
+# one curve per group (needs lots of data per group):
+s(log_area, by = grazing)
+# smooth over space (coordinates in km, not degrees) and unequal effort:
+gam(count ~ s(x_km, y_km) + offset(log(effort)), family = nb(), data = d)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT gam:", res, "\n") })
 cat("\n=== lmm\n"); local({ set.seed(2); res <- tryCatch({ library(lme4); d <- expand.grid(year = 1:6, plot = factor(1:36)); d$treatment <- factor(ifelse(as.numeric(d$plot) <= 18, "control", "thinned"))
 d$height_gain <- 5 + .5*d$year + rnorm(36)[d$plot] + rnorm(nrow(d))
@@ -56,6 +82,13 @@ glmer(present ~ restored + water_depth + (1 | wetland),
       family = binomial, data = d)
 # nested:  (1 | site/quadrat)
 # crossed: (1 | site) + (1 | observer)
+# split a predictor into between- and within-group parts:
+d$depth_grp <- ave(d$water_depth, d$wetland)
+d$depth_within <- d$water_depth - d$depth_grp
+glmer(present ~ depth_grp + depth_within + (1 | wetland), family = binomial, data = d)
+# counts with extra spread and unequal effort:
+glmmTMB(count ~ treatment + (1 | site) + offset(log(effort)),
+        family = nbinom2, data = d)   # or an observation-level effect (1 | obs_id)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT lmm:", res, "\n") })
 cat("\n=== gamm\n"); local({ set.seed(2); res <- tryCatch({ library(mgcv); ponds <- expand.grid(week = 1:20, pond = factor(1:18)); ponds$nutrient <- rnorm(18)[ponds$pond]
 ponds$chlorophyll <- 3 + sin(ponds$week/3) + ponds$nutrient + rnorm(18)[ponds$pond] + rnorm(nrow(ponds), 0, .3); ponds$site <- ponds$pond; ponds$y <- ponds$chlorophyll
@@ -79,6 +112,9 @@ geepack::geeglm(present ~ restored + water_depth, id = wetland,
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT gee:", res, "\n") })
 cat("\n=== sglmm\n"); local({ set.seed(2); res <- tryCatch({ library(mgcv); d <- data.frame(x = runif(200, 0, 100), y = runif(200, 0, 100), depth = runif(200)); d$count <- rnbinom(200, mu = exp(1 + d$depth + sin(d$x/20)), size = 2)
 gam(count ~ s(depth) + s(x, y), family = nb(), data = d)   # simple
+mesh <- sdmTMB::make_mesh(d, c("x", "y"), cutoff = 10)
+sdmTMB::sdmTMB(count ~ depth, data = d, mesh = mesh,
+               family = sdmTMB::nbinom2())
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT sglmm:", res, "\n") })
 cat("\n=== pois\n"); local({ set.seed(2); res <- tryCatch({ crabs <- data.frame(width = runif(173, 21, 34)); crabs$satell <- rpois(173, exp(-3.3 + .16*crabs$width))
 fit <- glm(satell ~ width, family = poisson, data = crabs)
@@ -116,14 +152,62 @@ p <- rnbinom(150, mu = exp(.5 + .05*fish$length_cm), size = 2); fish$parasites <
 glmmTMB(parasites ~ length_cm + habitat,
         family = truncated_nbinom2, data = fish)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT ztrunc:", res, "\n") })
+cat("\n=== nmix\n"); local({ set.seed(2); res <- tryCatch({ library(unmarked); sc <- data.frame(forest = runif(100), wind = rnorm(100)); N <- rpois(100, exp(1 + sc$forest))
+counts <- matrix(rbinom(300, rep(N, 3), plogis(0.5 - 0.5*sc$wind)), 100, 3)
+umf <- unmarkedFramePCount(y = counts, siteCovs = sc)
+pcount(~ wind ~ forest, data = umf, K = 100)
+# extra spread or extra zeros in true abundance:
+pcount(~ wind ~ forest, data = umf, K = 100, mixture = "NB")   # or "ZIP"
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT nmix:", res, "\n") })
+cat("\n=== distance\n"); local({ set.seed(2); res <- tryCatch({ library(Distance); deer <- data.frame(distance = abs(rnorm(150, 0, 80)))
+distdata <- data.frame(distance = abs(rnorm(200, 0, 80)), beaufort = sample(0:3, 200, TRUE), size = rpois(200, 1) + 1)
+ds(deer, truncation = 200, key = "hn")
+ds(deer, truncation = 200, key = "hr")
+# MCDS:
+ds(distdata, key = "hr", formula = ~ as.factor(beaufort) + size)
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT distance:", res, "\n") })
+cat("\n=== dsm\n"); local({ set.seed(2); res <- tryCatch({ library(Distance); library(dsm); segdata <- data.frame(Sample.Label = 1:100, Effort = 1, x = runif(100, 0, 10), y = runif(100, 0, 10)); segdata$depth <- 100 + 20*segdata$x
+n <- rpois(100, exp(0.5 + segdata$x/10)); obsdata <- data.frame(object = seq_len(sum(n)), Sample.Label = rep(segdata$Sample.Label, n), size = 1)
+obsdata$distance <- abs(rnorm(nrow(obsdata), 0, 0.3)); distdata <- obsdata
+preddata <- expand.grid(x = seq(0.5, 9.5, 1), y = seq(0.5, 9.5, 1)); preddata$depth <- 100 + 20*preddata$x; preddata$area <- 1
+df_hr <- ds(distdata, key = "hr")
+fit <- dsm(count ~ s(depth) + s(x, y), ddf.obj = df_hr,
+           segment.data = segdata, observation.data = obsdata,
+           family = tw(), method = "REML")
+sum(predict(fit, preddata, preddata$area))
+# the offset (segment area x detection probability) is built in
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT dsm:", res, "\n") })
 cat("\n=== logit\n"); local({ set.seed(2); res <- tryCatch({ mites <- data.frame(water_content = runif(70, 100, 800)); mites$present <- rbinom(70, 1, plogis(-2 + .006*mites$water_content))
 fit <- glm(present ~ water_content, family = binomial, data = mites)
 exp(coef(fit))   # odds ratios
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT logit:", res, "\n") })
+cat("\n=== occ\n"); local({ set.seed(2); res <- tryCatch({ library(unmarked); site_covs <- data.frame(forest = runif(100), elevation = rnorm(100)); z <- rbinom(100, 1, plogis(-0.5 + 2*site_covs$forest))
+survey_covs <- list(wind = matrix(rnorm(400), 100, 4), survey_date = matrix(rep(1:4, each = 100), 100, 4))
+detection_history <- matrix(rbinom(400, 1, rep(z, 4) * plogis(0.3 - 0.5*survey_covs$wind)), 100, 4)
+umf <- unmarkedFrameOccu(y = detection_history,
+        siteCovs = site_covs, obsCovs = survey_covs)
+occu(~ wind + survey_date   # detection
+     ~ forest + elevation,  # occupancy
+     data = umf)
+# spatial or multi-species: spOccupancy::spPGOcc(), msPGOcc()
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT occ:", res, "\n") })
+cat("\n=== dynocc\n"); local({ set.seed(2); res <- tryCatch({ library(unmarked); forest <- runif(100); z1 <- rbinom(100, 1, .5); z2 <- ifelse(z1 == 1, rbinom(100, 1, .8), rbinom(100, 1, plogis(-1 + 2*forest))); z3 <- ifelse(z2 == 1, rbinom(100, 1, .8), rbinom(100, 1, plogis(-1 + 2*forest)))
+y <- matrix(rbinom(900, 1, rep(rep(c(z1, z2, z3), each = 1), 3) * .6), 100, 9)
+umf <- unmarkedMultFrame(y = y, yearlySiteCovs = list(forest = matrix(rep(forest, 3), 100, 3)), obsCovs = list(date = matrix(rep(1:9, each = 100), 100, 9)), numPrimary = 3)
+colext(psiformula = ~1, gammaformula = ~forest,
+       epsilonformula = ~1, pformula = ~date, data = umf)
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT dynocc:", res, "\n") })
 cat("\n=== binprop\n"); local({ set.seed(2); res <- tryCatch({ boxes <- data.frame(habitat = factor(sample(c("oak","pine"), 40, TRUE)), inspected = sample(5:20, 40, TRUE)); boxes$occupied <- rbinom(40, boxes$inspected, .4)
 glm(cbind(occupied, inspected - occupied) ~ habitat,
     family = binomial, data = boxes)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT binprop:", res, "\n") })
+cat("\n=== beta\n"); local({ set.seed(2); res <- tryCatch({ library(betareg); library(glmmTMB); plots <- data.frame(grazing = factor(sample(c("no","yes"), 200, TRUE)), site = factor(sample(1:20, 200, TRUE)))
+plots$cover <- rbeta(200, 2 + (plots$grazing == "no"), 3)
+betareg(cover ~ grazing | grazing, data = plots)
+# exact zeros and plots grouped in sites (zero-inflated beta mixed model):
+glmmTMB(cover ~ grazing + (1 | site), ziformula = ~ grazing,
+        family = beta_family(), data = plots)
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT beta:", res, "\n") })
 cat("\n=== multinom\n"); local({ set.seed(2); res <- tryCatch({ birds <- data.frame(temperature = rnorm(300, 15, 4), altitude = runif(300, 0, 1500)); birds$parasite_type <- factor(sample(c("none","A","B","C"), 300, TRUE))
 nnet::multinom(parasite_type ~ temperature + altitude, data = birds)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT multinom:", res, "\n") })
@@ -154,6 +238,30 @@ cat("\n=== its\n"); local({ set.seed(2); res <- tryCatch({ library(nlme); d <- d
 gls(y ~ time + after + time_since_event,
     correlation = corAR1(form = ~ time), data = d)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT its:", res, "\n") })
+cat("\n=== ss\n"); local({ set.seed(2); res <- tryCatch({ library(MARSS); log_counts <- 5 + cumsum(rnorm(30, 0, .1)) + rnorm(30, 0, .2)
+MARSS(t(log_counts), model = list(Q = "diagonal and equal"))
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT ss:", res, "\n") })
+cat("\n=== lp\n"); local({ set.seed(2); res <- tryCatch({ library(RMark); ch <- data.frame(ch = sample(c("10","01","11"), 60, TRUE, prob = c(.4, .4, .2)), stringsAsFactors = FALSE)
+# by hand: N = M * C / R
+40 * 30 / 10   # 120
+# RMark (needs Program MARK):
+pd <- process.data(ch, model = "Closed")
+mark(pd)
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT lp:", res, "\n") })
+cat("\n=== cjs\n"); local({ set.seed(2); res <- tryCatch({ library(RMark); ch <- data.frame(ch = apply(matrix(rbinom(100*5, 1, .5), 100, 5), 1, paste, collapse = ""), stringsAsFactors = FALSE); ch <- ch[grepl("1", ch$ch), , drop = FALSE]
+pd <- process.data(ch, model = "CJS")
+dd <- make.design.data(pd)
+mark(pd, dd, model.parameters = list(Phi = list(formula = ~ time)))
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT cjs:", res, "\n") })
+cat("\n=== scr\n"); local({ set.seed(2); res <- tryCatch({ library(secr); old <- setwd(tempdir()); on.exit(setwd(old)); tr <- make.grid(6, 6, spacing = 500, detector = "multi")
+sim <- sim.capthist(tr, popn = list(D = 0.05, buffer = 2000), noccasions = 5); write.capthist(sim, "scr")
+file.copy(list.files(pattern = "^scr.*capt"), "captures.txt", overwrite = TRUE); file.copy(list.files(pattern = "^scr.*trap"), "traps.txt", overwrite = TRUE)
+forest_map <- make.mask(tr, buffer = 2500); covariates(forest_map) <- data.frame(forest = runif(nrow(forest_map)))
+ch <- read.capthist("captures.txt", "traps.txt")
+mask <- make.mask(traps(ch), buffer = 2000)
+mask <- addCovariates(mask, forest_map)   # forest value at each mask point
+secr.fit(ch, mask = mask, model = D ~ forest)
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT scr:", res, "\n") })
 cat("\n=== penal\n"); local({ set.seed(2); res <- tryCatch({ library(glmnet); habitat <- as.data.frame(matrix(rnorm(200*10), 200)); habitat$occurrence <- rbinom(200, 1, plogis(habitat$V1 - habitat$V2)); habitat$spatial_block <- rep(1:10, each = 20)
 x <- model.matrix(occurrence ~ ., data = habitat)[, -1]
 cv <- cv.glmnet(x, habitat$occurrence, family = "binomial",
@@ -187,9 +295,47 @@ plot(km)          # Kaplan-Meier curves
 cox <- coxph(Surv(days, failed) ~ habitat + height, data = nests)
 exp(coef(cox))    # hazard ratios
 cox.zph(cox)      # proportional hazards check
+# nests grouped in sites (a shared "frailty"):
+coxph(Surv(days, failed) ~ habitat + frailty(site), data = nests)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT surv:", res, "\n") })
+cat("\n=== mvglm\n"); local({ set.seed(2); res <- tryCatch({ grazing <- factor(rep(c("no","yes"), 20)); spp <- as.data.frame(matrix(rnbinom(40*6, mu = 3, size = 1), 40, 6))
+library(mvabund)
+Y <- mvabund(spp)            # sites x species table
+fit <- manyglm(Y ~ grazing, family = "negative.binomial")
+plot(fit)
+anova(fit, p.uni = "adjusted")   # community test + each species
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT mvglm:", res, "\n") })
+cat("\n=== hmm\n"); local({ set.seed(2); res <- tryCatch({ library(momentuHMM); st <- rep(rep(1:2, each = 25), 6); sl <- ifelse(st == 1, rgamma(300, 2, 2/25), rgamma(300, 7, 7/120)); ang <- runif(300, -pi, pi)
+hd <- cumsum(ang); track <- data.frame(ID = 1, x_m = cumsum(sl*cos(hd)), y_m = cumsum(sl*sin(hd)))
+d <- prepData(track, type = "UTM", coordNames = c("x_m", "y_m"))
+fitHMM(d, nbStates = 2,
+       dist = list(step = "gamma", angle = "vm"),
+       Par0 = list(step = c(25, 120, 20, 45), angle = c(0.8, 0.2)))
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT hmm:", res, "\n") })
+cat("\n=== ssmove\n"); local({ set.seed(2); res <- tryCatch({ library(aniMotum); argos_data <- data.frame(id = "seal1", date = as.POSIXct("2024-01-01", tz = "UTC") + 3600*sort(runif(150, 0, 24*20)), lc = sample(c("3","2","1","0","A","B"), 150, TRUE))
+argos_data$lon <- 30 + cumsum(rnorm(150, 0, .02)); argos_data$lat <- -60 + cumsum(rnorm(150, 0, .01))
+fit <- aniMotum::fit_ssm(argos_data, model = "crw", time.step = 6)
+plot(fit)
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT ssmove:", res, "\n") })
+cat("\n=== ssf\n"); local({ set.seed(2); res <- tryCatch({ library(amt); library(survival); trk <- make_track(data.frame(x = cumsum(rnorm(200, 0, 50)), y = cumsum(rnorm(200, 0, 50)), t = as.POSIXct("2024-01-01", tz = "UTC") + 3600*(1:200)), x, y, t)
+steps <- random_steps(steps(trk)); steps$forest <- runif(nrow(steps)); steps$sl_ <- pmax(steps$sl_, 1e-3)
+pts <- data.frame(used = rbinom(200, 1, .3), forest = runif(200), elevation = rnorm(200))
+# RSF
+glm(used ~ forest + elevation, family = binomial, data = pts)
+# step selection
+amt::fit_issf(steps, case_ ~ forest + sl_ + log(sl_) + strata(step_id_))
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT ssf:", res, "\n") })
+cat("\n=== sdm\n"); local({ set.seed(2); res <- tryCatch({ d <- data.frame(temp = rnorm(200, 15, 3), forest = runif(200)); d$present <- rbinom(200, 1, plogis(-10 + .6*d$temp + d$forest))
+env <- data.frame(temp = rnorm(300, 15, 3), forest = runif(300)); pa <- rbinom(300, 1, .3)
+# presence-absence GLM version
+glm(present ~ temp + forest, family = binomial, data = d)
+# MaxEnt-style
+maxnet::maxnet(p = pa, data = env)
+; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT sdm:", res, "\n") })
 cat("\n=== ml\n"); local({ set.seed(2); res <- tryCatch({ train <- data.frame(present = rbinom(200, 1, .4), a = rnorm(200), b = rnorm(200))
+d <- data.frame(present = rbinom(300, 1, .4), matrix(rnorm(300*7), 300))
 randomForest::randomForest(factor(present) ~ ., data = train)
+dismo::gbm.step(data = d, gbm.x = 2:8, gbm.y = 1, family = "bernoulli")
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT ml:", res, "\n") })
 cat("\n=== ttest1\n"); local({ set.seed(2); res <- tryCatch({ d <- data.frame(biomass = rnorm(30, 200, 60))
 t.test(d$biomass, mu = 250)
@@ -263,49 +409,3 @@ wilcox.test(y ~ group, data = d)
 kruskal.test(y ~ group, data = d)
 # approximately: lm(rank(y) ~ group, data = d)
 ; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT ranks:", res, "\n") })
-cat("\n=== L-factors\n"); local({ set.seed(2); res <- tryCatch({ d <- data.frame(year = rep(1:6, 10), treatment = rep(c("thinned","control"), each = 30)); d$height_gain <- rnorm(60)
-d$treatment <- factor(d$treatment)   # relevel() needs a factor
-levels(d$treatment)
-d$treatment <- relevel(d$treatment, ref = "control")
-fit <- lm(height_gain ~ year * treatment, data = d)
-drop1(fit, test = "F")   # tests whole terms, not single contrasts
-; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT L-factors:", res, "\n") })
-cat("\n=== L-se\n"); local({ set.seed(2); res <- tryCatch({ d <- data.frame(x = runif(50)); d$y <- rpois(50, exp(1 + d$x)); fit <- glm(y ~ x, family = poisson, data = d); nd <- data.frame(x = c(.1, .5, .9))
-confint(fit)
-lp <- predict(fit, newdata = nd, type = "link", se.fit = TRUE)
-exp(cbind(lwr = lp$fit - 1.96 * lp$se.fit,
-          upr = lp$fit + 1.96 * lp$se.fit))
-; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT L-se:", res, "\n") })
-cat("\n=== L-select\n"); local({ set.seed(2); res <- tryCatch({ birds <- data.frame(log_area = rnorm(56, 2, 1.5), grazing = factor(sample(1:5, 56, TRUE)), x3 = rnorm(56)); birds$abundance <- 15 + 3*birds$log_area + rnorm(56, 0, 6); m_global <- lm(abundance ~ log_area + grazing + x3, data = birds)
-m_area <- lm(abundance ~ log_area, data = birds)
-m_add  <- lm(abundance ~ log_area + grazing, data = birds)
-anova(m_area, m_add)      # nested F-test
-drop1(m_add, test = "F")   # whole-term tests
-step(m_global, trace = 0)  # report that you searched
-; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT L-select:", res, "\n") })
-cat("\n=== L-resid\n"); local({ set.seed(2); res <- tryCatch({ d <- data.frame(x = runif(50)); d$y <- 1 + 2*d$x + rnorm(50); fit <- lm(y ~ x, data = d)
-par(mfrow = c(2, 2))
-plot(fit)
-inf <- which.max(cooks.distance(fit))
-coef(update(fit, data = d[-inf, ]))   # sensitivity check
-; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT L-resid:", res, "\n") })
-cat("\n=== L-valid\n"); local({ set.seed(2); res <- tryCatch({ d <- data.frame(x = runif(50)); d$y <- 1 + 2*d$x + rnorm(50); fit <- lm(y ~ x, data = d)
-# leave-one-out RMSE
-err <- sapply(seq_len(nrow(d)), function(i) {
-  f <- update(fit, data = d[-i, ])
-  d$y[i] - predict(f, newdata = d[i, ])
-})
-sqrt(mean(err^2))
-# predicting new sites? leave whole sites out instead
-; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT L-valid:", res, "\n") })
-cat("\n=== L-link\n"); local({ set.seed(2); res <- tryCatch({ d <- data.frame(x = runif(50)); d$y <- rpois(50, exp(1 + d$x)); fit <- glm(y ~ x, family = poisson, data = d); nd <- data.frame(x = .5)
-exp(coef(fit))
-predict(fit, newdata = nd, type = "response")
-; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT L-link:", res, "\n") })
-cat("\n=== L-glmres\n"); local({ set.seed(2); res <- tryCatch({ d <- data.frame(x = runif(50)); d$y <- rpois(50, exp(1 + d$x)); fit <- glm(y ~ x, family = poisson, data = d)
-residuals(fit, type = "pearson")
-sum(residuals(fit, type = "pearson")^2) / df.residual(fit)
-; "OK" }, error = function(e) paste("ERROR:", conditionMessage(e))); cat("RESULT L-glmres:", res, "\n") })
-local({ d <- data.frame(outcome = sample(c("s","f"), 50, TRUE), habitat = sample(c("a","b"), 50, TRUE)); tab <- table(d$outcome, d$habitat); r <- tryCatch({glm(n ~ outcome * habitat, family = poisson, data = as.data.frame(tab)); "OK"}, error=function(e) conditionMessage(e)); cat("OLD chisq:", r, "\n")})
-local({ d <- data.frame(treatment = c("a","control")); r <- tryCatch({relevel(d$treatment, ref = "control"); "OK"}, error=function(e) conditionMessage(e)); cat("OLD relevel:", r, "\n")})
-local({ lp <- list(fit = c(1,2,3), se.fit = c(.1,.1,.1)); cat("OLD se:", exp(lp$fit + c(-1.96, 1.96) * lp$se.fit), "\n")})

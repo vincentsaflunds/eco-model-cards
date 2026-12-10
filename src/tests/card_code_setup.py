@@ -64,3 +64,44 @@ S['chisq'] = '''d <- data.frame(outcome = sample(c("success","fail"), 150, TRUE)
 S['ranks'] = '''d <- data.frame(group = factor(rep(c("a","b"), 20)), y = rexp(40))'''
 # cards needing only part of the code (packages missing)
 PART = {'sglmm': 1, 'ml': 1, 'sdm': 2}
+
+# v15 (2026-12-10): setups for the cards whose packages were missing in the cloud container,
+# so the whole deck can be tested on a computer with full CRAN access
+PART = {}
+S['ml'] += '''\nd <- data.frame(present = rbinom(300, 1, .4), matrix(rnorm(300*7), 300))'''
+S['gamlss'] = '''library(gamlss); birds <- data.frame(food_index = runif(200), drought = factor(sample(c("no","yes"), 200, TRUE))); birds$mass_g <- 20 + 10*birds$food_index + rnorm(200, 0, 1 + 3*birds$food_index)
+feeding <- data.frame(nest = factor(rep(1:30, each = 8)), food_index = runif(240)); pos <- rbinom(240, 1, plogis(-0.5 + 2*feeding$food_index))
+feeding$prey_g <- ifelse(pos == 1, rgamma(240, shape = 3, rate = 3/exp(1 + feeding$food_index)), 0)'''
+S['nmix'] = '''library(unmarked); sc <- data.frame(forest = runif(100), wind = rnorm(100)); N <- rpois(100, exp(1 + sc$forest))
+counts <- matrix(rbinom(300, rep(N, 3), plogis(0.5 - 0.5*sc$wind)), 100, 3)'''
+S['distance'] = '''library(Distance); deer <- data.frame(distance = abs(rnorm(150, 0, 80)))
+distdata <- data.frame(distance = abs(rnorm(200, 0, 80)), beaufort = sample(0:3, 200, TRUE), size = rpois(200, 1) + 1)'''
+S['dsm'] = '''library(Distance); library(dsm); segdata <- data.frame(Sample.Label = 1:100, Effort = 1, x = runif(100, 0, 10), y = runif(100, 0, 10)); segdata$depth <- 100 + 20*segdata$x
+n <- rpois(100, exp(0.5 + segdata$x/10)); obsdata <- data.frame(object = seq_len(sum(n)), Sample.Label = rep(segdata$Sample.Label, n), size = 1)
+obsdata$distance <- abs(rnorm(nrow(obsdata), 0, 0.3)); distdata <- obsdata
+preddata <- expand.grid(x = seq(0.5, 9.5, 1), y = seq(0.5, 9.5, 1)); preddata$depth <- 100 + 20*preddata$x; preddata$area <- 1'''
+S['occ'] = '''library(unmarked); site_covs <- data.frame(forest = runif(100), elevation = rnorm(100)); z <- rbinom(100, 1, plogis(-0.5 + 2*site_covs$forest))
+survey_covs <- list(wind = matrix(rnorm(400), 100, 4), survey_date = matrix(rep(1:4, each = 100), 100, 4))
+detection_history <- matrix(rbinom(400, 1, rep(z, 4) * plogis(0.3 - 0.5*survey_covs$wind)), 100, 4)'''
+S['dynocc'] = '''library(unmarked); forest <- runif(100); z1 <- rbinom(100, 1, .5); z2 <- ifelse(z1 == 1, rbinom(100, 1, .8), rbinom(100, 1, plogis(-1 + 2*forest))); z3 <- ifelse(z2 == 1, rbinom(100, 1, .8), rbinom(100, 1, plogis(-1 + 2*forest)))
+y <- matrix(rbinom(900, 1, rep(rep(c(z1, z2, z3), each = 1), 3) * .6), 100, 9)
+umf <- unmarkedMultFrame(y = y, yearlySiteCovs = list(forest = matrix(rep(forest, 3), 100, 3)), obsCovs = list(date = matrix(rep(1:9, each = 100), 100, 9)), numPrimary = 3)'''
+S['beta'] = '''library(betareg); library(glmmTMB); plots <- data.frame(grazing = factor(sample(c("no","yes"), 200, TRUE)), site = factor(sample(1:20, 200, TRUE)))
+plots$cover <- rbeta(200, 2 + (plots$grazing == "no"), 3)'''
+S['ss'] = '''library(MARSS); log_counts <- 5 + cumsum(rnorm(30, 0, .1)) + rnorm(30, 0, .2)'''
+S['lp'] = '''library(RMark); ch <- data.frame(ch = sample(c("10","01","11"), 60, TRUE, prob = c(.4, .4, .2)), stringsAsFactors = FALSE)'''
+S['cjs'] = '''library(RMark); ch <- data.frame(ch = apply(matrix(rbinom(100*5, 1, .5), 100, 5), 1, paste, collapse = ""), stringsAsFactors = FALSE); ch <- ch[grepl("1", ch$ch), , drop = FALSE]'''
+S['scr'] = '''library(secr); old <- setwd(tempdir()); on.exit(setwd(old)); tr <- make.grid(6, 6, spacing = 500, detector = "multi")
+sim <- sim.capthist(tr, popn = list(D = 0.05, buffer = 2000), noccasions = 5); write.capthist(sim, "scr")
+file.copy(list.files(pattern = "^scr.*capt"), "captures.txt", overwrite = TRUE); file.copy(list.files(pattern = "^scr.*trap"), "traps.txt", overwrite = TRUE)
+forest_map <- make.mask(tr, buffer = 2500); covariates(forest_map) <- data.frame(forest = runif(nrow(forest_map)))'''
+S['mvglm'] = '''grazing <- factor(rep(c("no","yes"), 20)); spp <- as.data.frame(matrix(rnbinom(40*6, mu = 3, size = 1), 40, 6))'''
+S['hmm'] = '''library(momentuHMM); st <- rep(rep(1:2, each = 25), 6); sl <- ifelse(st == 1, rgamma(300, 2, 2/25), rgamma(300, 7, 7/120)); ang <- runif(300, -pi, pi)
+hd <- cumsum(ang); track <- data.frame(ID = 1, x_m = cumsum(sl*cos(hd)), y_m = cumsum(sl*sin(hd)))'''
+S['ssmove'] = '''library(aniMotum); argos_data <- data.frame(id = "seal1", date = as.POSIXct("2024-01-01", tz = "UTC") + 3600*sort(runif(150, 0, 24*20)), lc = sample(c("3","2","1","0","A","B"), 150, TRUE))
+argos_data$lon <- 30 + cumsum(rnorm(150, 0, .02)); argos_data$lat <- -60 + cumsum(rnorm(150, 0, .01))'''
+S['ssf'] = '''library(amt); library(survival); trk <- make_track(data.frame(x = cumsum(rnorm(200, 0, 50)), y = cumsum(rnorm(200, 0, 50)), t = as.POSIXct("2024-01-01", tz = "UTC") + 3600*(1:200)), x, y, t)
+steps <- random_steps(steps(trk)); steps$forest <- runif(nrow(steps)); steps$sl_ <- pmax(steps$sl_, 1e-3)
+pts <- data.frame(used = rbinom(200, 1, .3), forest = runif(200), elevation = rnorm(200))'''
+S['sdm'] = '''d <- data.frame(temp = rnorm(200, 15, 3), forest = runif(200)); d$present <- rbinom(200, 1, plogis(-10 + .6*d$temp + d$forest))
+env <- data.frame(temp = rnorm(300, 15, 3), forest = runif(300)); pa <- rbinom(300, 1, .3)'''
