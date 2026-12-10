@@ -244,6 +244,7 @@ function openCredits(){
  const codes=Object.entries(SRC).filter(([k])=>k!=='SN').sort((a,b)=>a[1][0].localeCompare(b[1][0],undefined,{numeric:true})).map(([k,v])=>`<li>${escA(v[1])}</li>`).join('');
  sheet.style.setProperty('--c','var(--forest)');
  sheet.innerHTML=`<div class="top"><div><small>About this page</small><h2 id="stitle">Sources &amp; credits</h2><p>Where the content comes from, and what this page is not.</p></div><button class="x" data-close aria-label="Close">×</button></div>
+ <div class="sec"><h3>Made by</h3><p>Vincent S., Ecological Modelling 2026.</p></div>
  <div class="sec"><h3>Not official</h3><p><b>This is not an official course resource.</b> It is an unofficial study aid made by students, and the lecturers have not reviewed it. If a card disagrees with your slides or your lecturer, trust the course. Spotted a mistake? <button class="linkbtn" data-fb="">Send feedback</button>.</p></div>
  <div class="sec"><h3>The course</h3><p>Ecological Modelling (2026), taught by Tiago A. Marques. The cards follow the course's terminology, examples and recommendations, and each card says which class it comes from.</p></div>
  <div class="sec"><h3>Guest lectures</h3><p>Species distribution models: A. Zarzo-Arias (Class 7). Distance sampling and density surface models: Miguel Pinto Martins (Class 8).</p></div>

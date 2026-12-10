@@ -8,7 +8,7 @@ It covers models from ANOVA and linear models through GLMs, GLMMs, zero-inflated
 
 ## Not an official course resource
 
-This is an unofficial study aid made by students. The lecturers have not reviewed it. If a card disagrees with your slides or your lecturer, trust the course. See "Sources & credits" on the site.
+Made by Vincent S., Ecological Modelling 2026. This is an unofficial study aid. The lecturers have not reviewed it. If a card disagrees with your slides or your lecturer, trust the course. See "Sources & credits" on the site.
 
 ## Feedback
 

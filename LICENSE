@@ -5,8 +5,8 @@ This repository uses two licences.
    src/quiz.py, src/guide.py, src/examples.py and the text shown on the site) is licensed under
    the Creative Commons Attribution-NonCommercial 4.0 International licence:
    https://creativecommons.org/licenses/by-nc/4.0/
-   You may share and adapt it for non-commercial purposes if you give credit and link to this
-   repository.
+   You may share and adapt it for non-commercial purposes if you give credit
+   ("Made by Vincent S., Ecological Modelling 2026") and link to this repository.
 
 2. Code: MIT
    The code (src/app.js, src/template.html, the Python build scripts, the R scripts and
@@ -20,7 +20,7 @@ by either licence.
 
 MIT License
 
-Copyright (c) 2026 eco-model-cards contributors
+Copyright (c) 2026 Vincent S.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
