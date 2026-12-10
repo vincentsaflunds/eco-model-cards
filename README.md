@@ -45,3 +45,8 @@ Rscript src/tests/run_card_code.R
 ```
 
 Every card prints `RESULT <card>: OK` or the error it hit.
+
+## Licence
+
+The card and lesson text is [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): reuse and adapt it for non-commercial purposes, with credit. The code is MIT. Course material quoted on the cards belongs to its authors. See [LICENSE](LICENSE).
+
