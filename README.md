@@ -4,7 +4,7 @@
 
 An interactive deck of "trading cards" that helps students and ecologists pick a statistical model for their data. Tick what your data looks like (counts, binary, proportions, events in space or time; repeated visits, grouping, spatial or temporal dependence, excess zeros, imperfect detection, overdispersion) and the cards that don't fit fade out.
 
-It covers models from ANOVA and linear models through GLMs, GLMMs, zero-inflated and hurdle models, N-mixture and occupancy models, GAMs, spatial models, point-process models, time series and state-space models. Each card has when to use it, key assumptions, common pitfalls, an R example, related models and a "gotcha". There are also lessons, worked examples on simulated data and a quiz.
+It covers models from ANOVA and linear models through GLMs, GLMMs, zero-inflated and hurdle models, N-mixture (single- and multi-season) and occupancy models, GAMs, spatial models (including CAR models for areas), point-process models, time series and state-space models. Each card has when to use it, key assumptions, common pitfalls, an R example, related models and a "gotcha". There are also lessons, worked examples on simulated data and a quiz.
 
 ## Not an official course resource
 
