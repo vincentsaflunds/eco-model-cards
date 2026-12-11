@@ -100,7 +100,7 @@ EXT['nmix'] = E(t='Frogs counted three times per pond',
 EXT['distance'] = E(t='Deer along transects',
  story='Deer far from the line are easy to miss. The true density is 100 deer per km².',
  wcode='n / (2 * w * L)', rcode='ds(deer, key = "hn", truncation = 0.2)',
- take='Treating the 200 m strip as fully searched gives {naive} deer per km². Distance sampling estimates that only {pa}% of deer in the strip are seen, and gives {est}.')
+ take='Treating the strip out to 200 m on each side of the line as fully searched gives {naive} deer per km². Distance sampling estimates that only {pa}% of deer in the strip are seen, and gives {est}.')
 
 EXT['dsm'] = E(t='Dolphins along a depth gradient',
  story='Observers see about 45% of the dolphins in each segment. Density peaks around 1,200 m.',
@@ -113,9 +113,9 @@ EXT['logit'] = E(t='Presence of a mite along water content',
  take='The straight line runs from {wmin} to {wmax}: probabilities below 0 and above 1. The logistic curve stays between 0 and 1.')
 
 EXT['occ'] = E(t='The case of the hiding newts',
- story='100 ponds, 3 torchlit visits each. A visit spots newts in an occupied pond only about a third of the time.',
+ story='100 ponds, 3 torchlit visits each. A visit spots newts in an occupied pond only about a third of the time (35%).',
  wcode='mean(rowSums(y) > 0)', rcode='occu(~ 1 ~ 1, data = umf)',
- take='Newts were seen in {naive}% of ponds. Using the seen-missed-seen pattern, the occupancy model estimates {est}% (truth {truez}%), and a {p}% chance of spotting them on one visit.')
+ take='Newts were seen in {naive}% of ponds. Using the seen-missed-seen pattern, the occupancy model estimates {est}% (truth {truez}%). It puts the chance of spotting newts on one visit at {p}% (truth 35%): estimates from one study wobble around the truth.')
 
 EXT['dynocc'] = E(t='Did ponds really lose their newts?',
  story='Two seasons, 400 ponds, 3 visits each. In truth 10% of occupied ponds lose their newts.',
