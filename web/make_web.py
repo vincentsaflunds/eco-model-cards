@@ -1,7 +1,8 @@
 """Turn the artifact build (../index.html) into a standalone website (site/index.html).
 
-Only the feedback sheet changes: claude.ai comments do not exist on a plain website,
+The feedback sheet changes: claude.ai comments do not exist on a plain website,
 so the sheet offers a prefilled GitHub issue plus the copy-message fallback.
+The footer and the feedback sheet also link to CONTRIBUTING.md on GitHub.
 Usage (from this folder): python3 make_web.py ../index.html site/index.html
 """
 import sys, pathlib
@@ -33,7 +34,14 @@ sub("if(e.target.id==='fbcopy'){",
     f"window.open('https://github.com/{REPO}/issues/new?title='+encodeURIComponent(t)+'&body='+encodeURIComponent(b),'_blank','noopener');"
     "$('fbstatus').textContent='GitHub opened in a new tab. Check the text and press Create.';}\n if(e.target.id==='fbcopy'){")
 
-# 3. Basic page metadata for sharing and search.
+# 3. "How to contribute" links (footer and feedback sheet) to the contributor guide.
+CONTRIB = f"https://github.com/{REPO}/blob/main/CONTRIBUTING.md"
+sub('Flag an error or suggest a card</button></p></div></footer>',
+    f'Flag an error or suggest a card</button> · <a class="linkbtn" href="{CONTRIB}" target="_blank" rel="noopener">How to contribute</a></p></div></footer>')
+sub("or copy it and send it to whoever shared this page with you.</p>",
+    f'or copy it and send it to whoever shared this page with you. Want to fix it yourself? Read <a class="linkbtn" href="{CONTRIB}" target="_blank" rel="noopener">how to contribute</a>.</p>')
+
+# 4. Basic page metadata for sharing and search.
 sub('<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
     '<meta name="description" content="Ecological model cards: an unofficial study aid for picking a statistical model for ecological data, from ANOVA and GLMs to occupancy, N-mixture, GAM, spatial, point-process and time-series models.">\n'
