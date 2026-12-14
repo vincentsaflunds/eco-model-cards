@@ -14,6 +14,10 @@ Made by Vincent Saflund, Ecological Modelling 2026. This is an unofficial study 
 
 Spotted a mistake or missing a model? Use the **Flag an error or suggest a card** button on the site, or [open an issue](../../issues/new).
 
+## Contributing
+
+Future students and teachers are welcome to fix and add cards. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it explains how to report a problem, how to edit a card and open a pull request, the source and plain-English rules, who reviews what, and the licence in plain words. A Word version for class is in [docs/contributor-guidelines.docx](docs/contributor-guidelines.docx).
+
 ## How it works
 
 The site is one self-contained `index.html` (no tracking), served by GitHub Pages from the `main` branch. It is built from the Python and JavaScript sources in `src/`.
