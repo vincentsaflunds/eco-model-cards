@@ -17,7 +17,31 @@ A Word version of this guide, for printing or sharing in class, is in [docs/cont
 - **Write for a first-year student.** Short sentences, British spelling, explain jargon the first time.
 - **Your text is shared as CC BY-NC 4.0 and your code as MIT,** the same as everything else in the project.
 
-## 1. What this project is
+## 1. The rules
+
+1. **Cite a source.** Each claim should come from a class, a published paper or a package's help page. Put course sources in `src`. The site already uses codes such as `T16` (Classes 16-17, GLMs and GAMs), `T18` (Class 18, mixed models), `T19` (Class 19, special types of data) and `SN` (the course study notes). If your class is not in `SRC` yet, add it with its number, date and topic.
+2. **Mark general knowledge.** Anything that is not from the course goes in `gk`, so the card shows "General knowledge, not from your lectures". This is how readers know what their lecturer actually taught.
+3. **Prefer the course.** Use the course's terms, examples and recommendations. If a textbook or website disagrees with the lectures, follow the lectures on the card and mention the other view in your pull request.
+4. **Keep the card format.** Fill every field described in section 6. Do not invent new fields; suggest them in an issue first.
+5. **The R code has to run.** Every card's example passes `src/tests/run_card_code.R` on simulated data.
+6. **Write in plain English for students.** Short sentences. Explain any jargon the first time it appears, e.g. "overdispersion (the data vary more than the model allows)". Use British spelling (modelling, behaviour, colour).
+7. **One topic per pull request.** One new card, or one fix across related cards. Small pull requests are reviewed faster.
+8. **Modelling advice needs a teacher's review.** See the table below.
+9. **Your own words only.** Do not paste slides, lecture text, textbook passages or exam and assignment answers. Short quotes with a citation are fine. Figures from slides are not.
+10. **Be kind.** See the code of conduct in section 8.
+
+### Who reviews what
+
+| Kind of change | Reviewed by |
+|---|---|
+| Typos, spelling, clearer wording that keeps the meaning, broken links | Any maintainer |
+| R code that fails or uses an outdated function, with the same model | Any maintainer, after the R test passes |
+| Layout, colours, how the site behaves | Any maintainer |
+| **Which model to use, assumptions, pitfalls, checks, difficulty levels, new cards, quiz answers** | **A teacher** from the course, plus a maintainer |
+
+If you are not sure which row your change fits, treat it as modelling advice.
+
+## 2. What this project is
 
 The model cards are a deck of "trading cards" that help you pick a statistical model for ecological data. You tick what your data look like (counts, yes/no, proportions, points on a map, repeat visits, lots of zeros, grouped data and so on) and the cards that don't fit fade out. Each card explains when to use the model, what it assumes, where it breaks, how to fit it in R, and one fun fact or "gotcha".
 
@@ -25,7 +49,7 @@ The site started as a study aid for the Ecological Modelling course (2026, lectu
 
 The deck only stays useful if each new year of students keeps it accurate and fills the gaps. That is where you come in.
 
-## 2. Three ways to help
+## 3. Three ways to help
 
 | Route | Who it suits | What you do |
 |---|---|---|
@@ -38,10 +62,10 @@ Most good contributions are small: a pitfall that tripped you up in an assignmen
 ### Who looks after the project
 
 - **Maintainers** can merge changes. The project was started by Vincent Saflund (Ecological Modelling 2026). The plan is to add at least one teacher from the course as a co-maintainer, so the site does not depend on one student after graduation.
-- **Teacher reviewers** check any change to modelling advice (see section 6).
+- **Teacher reviewers** check any change to modelling advice (see section 1).
 - **Contributors** are everyone else who flags, suggests or edits. Your name stays in the project's history on GitHub with every change you make.
 
-## 3. Routes A and B: reporting a problem
+## 4. Routes A and B: reporting a problem
 
 A good report lets a maintainer fix the problem without having to ask you again. Include:
 
@@ -57,7 +81,7 @@ An example of the shape a good report takes (made up, not a real error):
 
 Please do not post personal data, exam questions or marks in an issue. Issues are public.
 
-## 4. Route C: editing the cards yourself
+## 5. Route C: editing the cards yourself
 
 ### What you need
 
@@ -105,7 +129,7 @@ Please do not post personal data, exam questions or marks in an issue. Issues ar
 7. **Commit** your `src/` changes **together with** the rebuilt `index.html`, push to your fork, and open a pull request against `main`.
 8. **Describe the change** in the pull request: what changed, why, and your source. Then wait for review and answer any questions.
 
-## 5. Anatomy of a card
+## 6. Anatomy of a card
 
 Every card in `src/data.py` has the same fields, so the deck feels consistent and the filters work. The build refuses a card that is missing any of the required ones. Field names are short to keep the file compact:
 
@@ -130,30 +154,6 @@ Every card in `src/data.py` has the same fields, so the deck feels consistent an
 | `dec` | Decision helpers (optional) | Ids of decision cards that help choose between this and similar models. |
 
 Write the card id (the key, as in `M['lm']`) in short lowercase letters. Ids appear in share links, so do not rename existing ones.
-
-## 6. The rules
-
-1. **Cite a source.** Each claim should come from a class, a published paper or a package's help page. Put course sources in `src`. The site already uses codes such as `T16` (Classes 16-17, GLMs and GAMs), `T18` (Class 18, mixed models), `T19` (Class 19, special types of data) and `SN` (the course study notes). If your class is not in `SRC` yet, add it with its number, date and topic.
-2. **Mark general knowledge.** Anything that is not from the course goes in `gk`, so the card shows "General knowledge, not from your lectures". This is how readers know what their lecturer actually taught.
-3. **Prefer the course.** Use the course's terms, examples and recommendations. If a textbook or website disagrees with the lectures, follow the lectures on the card and mention the other view in your pull request.
-4. **Keep the card format.** Fill every field described in section 5. Do not invent new fields; suggest them in an issue first.
-5. **The R code has to run.** Every card's example passes `src/tests/run_card_code.R` on simulated data.
-6. **Write in plain English for students.** Short sentences. Explain any jargon the first time it appears, e.g. "overdispersion (the data vary more than the model allows)". Use British spelling (modelling, behaviour, colour).
-7. **One topic per pull request.** One new card, or one fix across related cards. Small pull requests are reviewed faster.
-8. **Modelling advice needs a teacher's review.** See the table below.
-9. **Your own words only.** Do not paste slides, lecture text, textbook passages or exam and assignment answers. Short quotes with a citation are fine. Figures from slides are not.
-10. **Be kind.** See the code of conduct in section 8.
-
-### Who reviews what
-
-| Kind of change | Reviewed by |
-|---|---|
-| Typos, spelling, clearer wording that keeps the meaning, broken links | Any maintainer |
-| R code that fails or uses an outdated function, with the same model | Any maintainer, after the R test passes |
-| Layout, colours, how the site behaves | Any maintainer |
-| **Which model to use, assumptions, pitfalls, checks, difficulty levels, new cards, quiz answers** | **A teacher** from the course, plus a maintainer |
-
-If you are not sure which row your change fits, treat it as modelling advice.
 
 ## 7. The licence in plain words
 
