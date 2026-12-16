@@ -2,10 +2,12 @@
 # Base R only. All lessons use one made-up dataset, rbasics/birds.csv (made by rbasics/make_birds.R).
 # Everything here is general knowledge, not from the lecture slides.
 # Fields per lesson: n title, w one line for the deck card, goal, steps (t title, say, code, out = what R prints,
-#   mean = what the output means, fig = figure key, run = False when the code can't be checked automatically),
+#   mean = what the output means, fig = figure key, run = False when the code can't be checked automatically,
+#   setup = hidden R code the checker runs first),
 #   mistake (t, code, err, fix), quiz (q, opts, a = index of the right option, why), cards (model card ids), learn (Learn lesson ids).
 # The printed output was copied from R 4.3.3 with options(width = 60); tests/check_rbasics.py re-runs it.
 import os, csv, math
+QMD = '---\ntitle: "Birds and trees"\nformat: html\n---\n\n## The data\n\n```{r}\nd <- read.csv("birds.csv")\nsummary(d)\n```\n\nMore trees, more birds:\n\n```{r}\nplot(birds ~ trees, data = d)\n```'
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CSV = open(os.path.join(HERE, 'rbasics', 'birds.csv'), encoding='utf-8').read()
@@ -95,11 +97,38 @@ def fig_rstudio():
     s += t(127, 102, 'Ctrl+Enter', 'start', 11, 'font-weight="700"')
     return svg(s, 320, 196, 'The four RStudio panes: Script top left, Console bottom left, Environment top right, Files, Plots and Help bottom right')
 
-RFIGS = {'rstudio': fig_rstudio(), 'hist': fig_hist(), 'box': fig_box(), 'scatter': fig_scatter()}
+def fig_folder():
+    rows = [(0, 'birds-project/', 'one folder for everything', True), (1, 'birds-project.Rproj', 'double-click to open the project', False),
+            (1, 'birds.csv', 'the raw data: never edit by hand', False), (1, 'analysis.R', 'your script', False),
+            (1, 'report.qmd', 'your report (Quarto)', False), (1, 'birds-clean.csv', 'saved by write.csv()', False),
+            (1, 'birds-hist.png', 'saved by png() ... dev.off()', False), (1, 'report.html', 'made by Render', False)]
+    s = ''
+    for i, (lvl, name, note, folder) in enumerate(rows):
+        y = 20 + i * 22; x = 10 + lvl * 22
+        if lvl: s += f'<path d="M{x-12} {y-16}V{y-4}H{x-3}" fill="none" stroke="currentColor" stroke-opacity=".45"/>'
+        s += (f'<rect x="{x}" y="{y-11}" width="12" height="9" rx="1.5" fill="var(--rb)" fill-opacity=".8"/>' if folder else
+              f'<path d="M{x+1} {y-12}h7l3 3v9h-10z" fill="none" stroke="var(--rb)" stroke-width="1.4"/>')
+        s += t(x + 18, y - 2, name, 'start', 12, 'font-family="ui-monospace,monospace" font-weight="700"' if folder else 'font-family="ui-monospace,monospace"')
+        s += t(204, y - 2, note, 'start', 11, 'fill-opacity=".75"')
+    return svg(s, 400, 192, 'A project folder holding the .Rproj file, the data, the script, the Quarto report and everything they save')
+
+def fig_render():
+    s = '<rect x="8" y="58" width="92" height="64" rx="8" fill="var(--rb)" fill-opacity=".12" stroke="var(--rb)" stroke-width="2"/>'
+    s += t(54, 84, 'report.qmd', size=12, extra='font-weight="700"') + t(54, 102, 'text + R code', size=11)
+    s += t(54, 142, 'press Render', size=12, extra='font-weight="700"')
+    outs = [(20, 'report.html', 'format: html'), (80, 'report.docx', 'format: docx'), (140, 'report.pdf', 'format: pdf')]
+    for y, a, b in outs:
+        s += f'<path d="M102 90 C140 90 150 {y+20} 196 {y+20}" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#rbarr2)"/>'
+        s += f'<rect x="200" y="{y}" width="112" height="40" rx="6" fill="none" stroke="currentColor" stroke-opacity=".6"/>'
+        s += t(256, y + 17, a, size=12, extra='font-weight="700"') + t(256, y + 32, b, size=10, extra='font-family="ui-monospace,monospace" fill-opacity=".75"')
+    s += '<defs><marker id="rbarr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>'
+    return svg(s, 320, 190, 'One Quarto file renders to a web page, a Word file or a PDF, depending on the format line')
+
+RFIGS = {'rstudio': fig_rstudio(), 'hist': fig_hist(), 'box': fig_box(), 'scatter': fig_scatter(), 'folder': fig_folder(), 'render': fig_render()}
 
 # ---------- lessons ----------
 def S(**k):
-    k.setdefault('code', ''); k.setdefault('out', ''); k.setdefault('fig', ''); k.setdefault('run', True); k.setdefault('mean', '')
+    k.setdefault('code', ''); k.setdefault('out', ''); k.setdefault('setup', ''); k.setdefault('fig', ''); k.setdefault('run', True); k.setdefault('mean', '')
     return k
 
 RB = {}
@@ -242,7 +271,36 @@ RB['model'] = dict(n='Reading model output', w='lm() and summary(): estimate, st
        why='A Poisson GLM models the log of the expected count, so its predictions can never drop below zero. See the Poisson GLM card.'),
  ], cards=['lm', 'pois', 'logit'], learn=['summary', 'se', 'pval', 'effect', 'glmparts'])
 
-_order = ['tour', 'load', 'look', 'tables', 'plots', 'model']
+RB['save'] = dict(n='Saving your work', w='One project folder, then save scripts, data, plots and a Quarto report (HTML, Word, PDF).',
+ goal='Keep everything for one analysis in one folder, and save your code, data, plots and a finished report.',
+ steps=[
+  S(t='One folder for everything', say='Keep the script, the data and everything you save in <b>one folder</b>. Then R finds your files by their name alone, and the whole folder works on any computer. Step by step:', fig='folder',
+    mean='<b>1.</b> In File Explorer (Finder on a Mac), make a folder, for example <code>birds-project</code>, and put birds.csv in it. <b>2.</b> In RStudio: File › New Project › Existing Directory › Browse, pick that folder, then Create Project. RStudio makes <code>birds-project.Rproj</code> and sets the working directory to the folder. <b>3.</b> Save every script and report into that folder; the Files pane shows it. <b>4.</b> Next time, open the project by double-clicking the .Rproj file (or File › Open Project). <b>5.</b> In your code, use only file names such as <code>"birds.csv"</code>, never full paths like <code>"C:/Users/you/Desktop/birds.csv"</code>. Those are called relative paths, and they keep working when you move the folder or send it to a classmate.'),
+  S(t='No project? Set the folder by hand', say='Without a project, tell R which folder to use, then check it.', code='setwd("C:/Users/you/Documents/birds-project")   # forward slashes!\ngetwd()', out='[1] "C:/Users/you/Documents/birds-project"', run=False,
+    mean='<code>setwd()</code> sets the working directory and <code>getwd()</code> shows it. Easier: with your script saved in the folder, use Session › Set Working Directory › To Source File Location. Either way you have to do it again every time you open RStudio, and a <code>setwd()</code> line with your own path breaks on anyone else\'s computer. That is why projects are better.'),
+  S(t='Save the script', say='Press <b>Ctrl+S</b> (Cmd+S on a Mac) and give it a name, for example <code>analysis.R</code>, in the project folder.',
+    mean='The script is your recipe: anyone can rerun it and get the same results. Save often. A tab name in red with a * means unsaved changes. Tip: in Tools › Global Options › General, untick "Restore .RData into workspace at startup" and set "Save workspace to .RData on exit" to Never. Then every session starts empty and your script, not leftover objects, is the true record of your work.'),
+  S(t='Save data', say='Save a cleaned-up copy of your data as a new CSV file. Keep the raw birds.csv untouched.', code='d$habitat <- factor(d$habitat)\nwrite.csv(d, "birds-clean.csv", row.names = FALSE)',
+    mean='Nothing is printed, but birds-clean.csv now appears in the Files pane. <code>row.names = FALSE</code> stops R from adding an extra column of row numbers. Note that a CSV only keeps text and numbers: when you read it back, habitat is text again, so run <code>factor()</code> again in your script.'),
+  S(t='Save a plot', say='Draw the plot into a file instead of the Plots pane.', code='png("birds-hist.png", width = 800, height = 600)\nhist(d$birds)\ndev.off()', out='null device \n          1 ', setup='graphics.off()',
+    mean='<code>png()</code> opens an image file, the plot goes into it, and <code>dev.off()</code> closes the file so it is saved. Then R prints the name of the plot window it goes back to: "null device 1" if no other plot is open, or "RStudioGD 2" if your Plots pane already shows a plot. Either way, it just means the file is saved. Use <code>pdf("birds-hist.pdf")</code> for a PDF. Without code: in the Plots pane, click Export › Save as Image… or Save as PDF….'),
+  S(t='Make a report with Quarto', say='A Quarto document (.qmd) mixes your text with R code. In RStudio: File › New File › Quarto Document…, save it as <code>report.qmd</code> in the project folder, and write something like this:', code=QMD, run=False, fig='render',
+    mean='The part between the <code>---</code> lines sets the title and the output format. Grey blocks starting with <code>```{r}</code> are code chunks: R runs them and puts the output and plots into the report. Press <b>Render</b> (Ctrl+Shift+K) and RStudio makes <code>report.html</code> next to the .qmd. For Word, change the line to <code>format: docx</code>; for PDF, <code>format: pdf</code>. PDF needs LaTeX once: in RStudio\'s Terminal tab, run <code>quarto install tinytex</code>. Quarto comes with recent versions of RStudio. R Markdown (.Rmd) is the older version of the same idea and works the same way.'),
+ ],
+ mistake=dict(t='The report can\'t find your data', code='```{r}\nsummary(d)   # but d was only made in the console\n```', err="Quitting from lines 8-9 [unnamed-chunk-1] (report.qmd)\nError in eval(expr, envir, enclos) : object 'd' not found",
+  fix='Render starts R from scratch: it does not see the objects in your Environment pane, only what the .qmd itself does. Put <code>d &lt;- read.csv("birds.csv")</code> in the first chunk, and keep birds.csv in the same folder as the .qmd, because a .qmd always looks for files in its own folder. A report that renders is the best proof that your analysis can be repeated.'),
+ quiz=[
+  dict(q='Where should birds.csv, analysis.R and report.qmd go?', opts=['All in one project folder', 'Data on the Desktop, scripts in Documents', 'Anywhere: R searches the whole computer'], a=0,
+       why='R only looks in the working directory. One project folder keeps the working directory right, and the folder works on any computer.'),
+  dict(q='Which file path is best in a shared script?', opts=['read.csv("birds.csv")', 'read.csv("C:/Users/you/Desktop/birds.csv")', 'read.csv("C:\\Users\\you\\birds.csv")'], a=0,
+       why='A relative path (just the file name) works for anyone who has the project folder. A full path only works on your own computer.'),
+  dict(q='You ran <code>png("hist.png")</code> and <code>hist(d$birds)</code>, but hist.png is empty. What is missing?', opts=['dev.off()', 'save()', 'print()'], a=0,
+       why='dev.off() closes the image file. Until then, the plot is not written to it.'),
+  dict(q='Your Quarto report renders to HTML. How do you get a Word file?', opts=['Change format: html to format: docx and render again', 'Copy and paste from the web page', 'Rename report.qmd to report.docx'], a=0,
+       why='The format line decides the output. One .qmd can make HTML, Word or PDF.'),
+ ], cards=[], learn=['tidy', 'reality'])
+
+_order = ['tour', 'load', 'look', 'tables', 'plots', 'model', 'save']
 assert sorted(_order) == sorted(RB)
 RB = {k: RB[k] for k in _order}
 for k, l in RB.items():

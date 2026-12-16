@@ -6,7 +6,7 @@ An interactive deck of "trading cards" that helps students and ecologists pick a
 
 It covers models from ANOVA and linear models through GLMs, GLMMs, zero-inflated and hurdle models, N-mixture (single- and multi-season) and occupancy models, GAMs, spatial models (including CAR models for areas), point-process models, time series and state-space models. Each card has when to use it, key assumptions, common pitfalls, an R example, related models and a "gotcha". There are also lessons, worked examples on simulated data and a quiz.
 
-New to R? The **R Basics** deck has six short starter cards (base R only) that go from opening RStudio to reading `summary(lm())`. They all use one made-up practice dataset, [`birds.csv`](birds.csv), which you can also read straight from the web:
+New to R? The **R Basics** deck has seven short starter cards (base R only) that go from opening RStudio to reading `summary(lm())` and saving your work as a script, CSV, plot or Quarto report. They all use one made-up practice dataset, [`birds.csv`](birds.csv), which you can also read straight from the web:
 
 ```r
 d <- read.csv("https://vincentsaflunds.github.io/eco-model-cards/birds.csv")
