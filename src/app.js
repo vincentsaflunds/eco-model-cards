@@ -380,7 +380,7 @@ document.addEventListener('click',e=>{
  const c=e.target.closest('[data-rbcopy]');if(c){const [k,j]=c.dataset.rbcopy.split(':');const code=RB[k].steps[+j].code;(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>{c.textContent='Copied'},()=>{c.textContent='Select the code to copy'});return}
  if(e.target.closest('[data-rbdl]')){rbDownload(e.target.closest('[data-rbdl]'));return}
  const v=e.target.closest('[data-rbcsv]');if(v){(navigator.clipboard?navigator.clipboard.writeText(RBCSV):Promise.reject()).then(()=>alertLine('Copied. Paste it into Notepad (or TextEdit as plain text) and save it as birds.csv.'),()=>rbFallback(v));return}
- if(e.target.closest('[data-jump-learn]')){close();setTimeout(()=>$('learn').scrollIntoView({behavior:'smooth',block:'start'}),60)}
+ if(e.target.closest('[data-jump-learn]')){const go=()=>$('learn').scrollIntoView({behavior:'smooth',block:'start'});const wasPushed=pushed;close();if(wasPushed){addEventListener('popstate',()=>setTimeout(go,30),{once:true});setTimeout(go,400)}else setTimeout(go,30)}
 });
 const route=()=>{const h=location.hash;if(!h||h==='#'){if(!ov.hidden){pushed=false;close()}}else if(h.startsWith('#card-')&&M[h.slice(6)])openCard(h.slice(6));else if(h.startsWith('#decide-')&&DEC[h.slice(8)])openHelp(h.slice(8));else if(h.startsWith('#lesson-')&&LEARN[h.slice(8)])openLesson(h.slice(8));else if(h.startsWith('#r-')&&RB[h.slice(3)])openRB(h.slice(3));else if(h==='#quiz')openQuiz();else if(h==='#credits')openCredits();else if(h==='#feedback')openFeedback('')};
 addEventListener('hashchange',route);
