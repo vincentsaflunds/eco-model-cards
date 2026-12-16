@@ -104,7 +104,8 @@ for k, l in rbm.RB.items():
     for c in l['learn']:
         if c not in LEARN: err.append(('rbasics learn', k, c))
     for s in l['steps']:
-        if s['fig'] and s['fig'] not in rbm.RFIGS: err.append(('rbasics fig', k, s['fig']))
+        for f in (s['fig'], s.get('fig2', '')):
+            if f and f not in rbm.RFIGS: err.append(('rbasics fig', k, f))
     for q in l['quiz']:
         if not 0 <= q['a'] < len(q['opts']): err.append(('rbasics quiz', k, q['q']))
 for c, k in rbm.RB_FOR.items():
