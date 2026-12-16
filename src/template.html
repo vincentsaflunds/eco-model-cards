@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ecological model cards</title>
-<meta name="claude:search" content="Trading cards for choosing an ecological statistical model, built from an Ecological Modelling course: 42 model cards from linear models and GLMs to mixed, zero-inflated, occupancy, multi-season N-mixture, distance sampling, DSM, point-process, area-based CAR, survival, ordinal and time-series models, each with a simulated worked example comparing a tempting wrong analysis with the right model; a classic tests deck, a toolbox deck (movement, SDM, machine learning), decision cards, trap cards, a beginner Learn deck on p-values, residuals, AIC and validation, and a quiz of field scenarios.">
+<meta name="claude:search" content="Trading cards for choosing an ecological statistical model, built from an Ecological Modelling course: 42 model cards from linear models and GLMs to mixed, zero-inflated, occupancy, multi-season N-mixture, distance sampling, DSM, point-process, area-based CAR, survival, ordinal and time-series models, each with a simulated worked example comparing a tempting wrong analysis with the right model; a classic tests deck, a toolbox deck (movement, SDM, machine learning), decision cards, trap cards, a beginner Learn deck, an R Basics starter deck for R beginners and a quiz of field scenarios.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;600;700&display=swap">
 <style>
@@ -234,7 +234,7 @@ body:has(#tray:not([hidden])) .jump{bottom:86px}
 .decknav button:hover,.decknav button[aria-current=true]{background:#eef6f0;color:var(--forest)}
 .decknav b{font-weight:700;opacity:.75;margin-left:3px}
 .decknav .totop{margin-left:auto;background:transparent}
-#count,#go-main,#go-classic,#go-tool,#go-decide,#go-traps,#learn{scroll-margin-top:64px}
+#count,#go-main,#go-classic,#go-tool,#go-decide,#go-traps,#learn,#rbasics{scroll-margin-top:64px}
 .ans button span{display:block;font-weight:700}
 .ans:has(small){display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 .ans:has(small) button{text-align:left;margin:0}
@@ -338,6 +338,47 @@ header p.lede{margin:6px 0 16px}
  .card .top h3{font-size:20px}
  .card .body{padding:10px 12px 4px;gap:6px}
 }
+/* R Basics deck (Level 0) */
+:root{--rb:#2165b0;--rbt:light-dark(#1d5fa8,#9cc8ff)}
+.actions .rbbtn{background:transparent;color:#a9d1ff;border:2px solid #a9d1ff}
+.actions .rbbtn:hover{background:rgb(169 209 255/.12)}
+.lv0{display:inline-block;font:700 13px "Public Sans",system-ui,sans-serif;background:var(--rb);color:#fff;border-radius:99px;padding:2px 10px;vertical-align:middle;margin-left:6px}
+.rbdata{border:2px solid var(--rb);border-radius:16px;padding:14px 16px;margin:0 0 16px;display:grid;gap:10px;background:color-mix(in srgb,var(--rb) 6%,var(--bg))}
+.rbdata h3{font-size:19px}.rbdata p{margin:0}
+.rbcols{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 12px;margin:0;font-size:15px}
+.rbcols dt{font:600 14px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--rbt)}.rbcols dd{margin:0}
+.rbbtns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.rbbtns button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--rb);background:var(--rb);color:#fff;border-radius:99px;padding:6px 16px;min-height:44px;cursor:pointer}
+.rbbtns button+button{background:var(--bg);color:var(--rbt)}
+.rbta{width:100%;min-height:140px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1.5px solid var(--rule);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink)}
+.rbdata summary{cursor:pointer;font-weight:600;min-height:32px}
+.rbtab{overflow-x:auto;max-height:320px;margin-top:8px}
+.rbtab table{border-collapse:collapse;font:13px ui-monospace,Menlo,Consolas,monospace}
+.rbtab th,.rbtab td{padding:3px 10px;border-bottom:1px solid var(--rule);text-align:left}
+.rbtab th{position:sticky;top:0;background:var(--panel)}
+.lcard.rb{border-left-color:var(--rb);background:color-mix(in srgb,var(--rb) 7%,var(--bg));background-image:none}
+.lcard.rb .num{color:var(--rbt)}
+.rbdone{font-size:13px;font-weight:700;color:light-dark(#138a5e,#6fd3a8);margin-top:auto}
+.rbn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--rb);color:#fff;font-size:13px;margin-right:8px;vertical-align:1px}
+.rbstep>div{display:grid;gap:6px;align-content:start}
+.rblab{font-size:12px;font-weight:700;color:var(--mute);margin-top:4px}
+.rbstep .copy{justify-self:start;margin-top:0}
+pre.rbout{background:transparent;border:1.5px dashed var(--rule);font-size:13px}
+pre.rbout.err{color:light-dark(#a32020,#ff9a9a);white-space:pre-wrap}
+.rbmean{background:color-mix(in srgb,var(--rb) 8%,var(--bg));border-radius:10px;padding:10px 12px}
+.rbhint{margin-top:8px;font-size:14px;color:var(--mute)}
+.rbmis{border-left:6px solid #d64545;background:color-mix(in srgb,#d64545 7%,var(--bg));border-radius:10px;padding:10px 12px;display:grid;gap:6px}
+.rbquiz{display:grid;gap:14px}
+.rbq{display:grid;gap:6px}.rbq>p:first-child{font-weight:600}
+.rbopt{text-align:left;font:inherit;font-size:15px;border:2px solid var(--rule);background:var(--bg);color:inherit;border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer}
+.rbopt:hover{border-color:var(--rb)}
+.rbopt.ok{border-color:#138a5e;background:color-mix(in srgb,#138a5e 12%,var(--bg))}
+.rbopt.no{border-color:#d64545;background:color-mix(in srgb,#d64545 10%,var(--bg))}
+.rbopt.dim{opacity:.55}
+.rbwhy{font-size:14px;margin:0}
+.rbscore{font-weight:700;color:var(--rbt);margin:0}
+.rbstep .fig{max-width:400px}
+@media(max-width:600px){.actions{grid-template-columns:1fr 1fr}.rbcols{grid-template-columns:minmax(0,1fr);gap:0}.rbcols dd{margin-bottom:4px}}
 </style>
 </head>
 <body>
@@ -349,6 +390,7 @@ header p.lede{margin:6px 0 16px}
    <button class="startbtn" data-h="start">Not sure? Start here</button>
    <button class="quizbtn" data-quiz="new">Quiz me</button>
    <a class="learnbtn" href="#learn"><span class="xsh">New to stats?&nbsp;</span>Learn deck</a>
+   <a class="rbbtn" href="#rbasics">New to R? Start here</a>
    <button class="fbbtn" data-fb="">Feedback</button>
   </div>
   <section class="fpanel" aria-label="Filter the cards">
@@ -370,6 +412,7 @@ header p.lede{margin:6px 0 16px}
  <button data-jump="go-tool">Toolbox <b id="n-tool"></b></button>
  <button data-jump="go-decide">Decision cards <b id="n-decide"></b></button>
  <button data-jump="go-traps">Traps <b id="n-traps"></b></button>
+ <button data-jump="rbasics">R Basics <b id="n-rb"></b></button>
  <button data-jump="learn">Learn <b id="n-learn"></b></button>
  <button data-jump="top" class="totop" aria-label="Back to the filters">↑ Filters</button>
 </div></nav>
@@ -383,6 +426,9 @@ header p.lede{margin:6px 0 16px}
   <div class="deck" id="tooldeck"></div>
   <div class="deckhead" id="go-decide"><h2>Decision cards</h2><p>Stuck between two models? Answer a few questions and the card points you to the right one.</p></div>
   <div class="ddeck" id="ddeck"></div>
+  <div class="deckhead" id="rbasics"><h2>R Basics <span class="lv0">Level 0</span></h2><p>Never used R? Six short starter cards take you from opening RStudio to reading your first model. Base R only, the same practice data all the way through, and a mini-quiz at the end of each card.</p></div>
+  <section class="rbdata" id="rbdata" aria-label="Practice data"></section>
+  <div class="lgrid rbgrid" id="rbdeck"></div>
   <div class="deckhead" id="learn"><h2>Learn deck</h2><p>New to statistics? Start at lesson 1: reading data, then reading a model, then checking it. Each lesson has a picture or an example from class, a common mistake and R code to try.</p></div>
   <div id="ldeck"></div>
  </div>
