@@ -97,6 +97,18 @@ for bk, b in gd.B.items():
         if h not in DEC: err.append(('guide more', bk, h))
 for bk in gd.FIRST:
     if bk not in gd.B: err.append(('guide first', bk))
+rbm = load('rbasics')
+for k, l in rbm.RB.items():
+    for c in l['cards']:
+        if c not in M: err.append(('rbasics card', k, c))
+    for c in l['learn']:
+        if c not in LEARN: err.append(('rbasics learn', k, c))
+    for s in l['steps']:
+        if s['fig'] and s['fig'] not in rbm.RFIGS: err.append(('rbasics fig', k, s['fig']))
+    for q in l['quiz']:
+        if not 0 <= q['a'] < len(q['opts']): err.append(('rbasics quiz', k, q['q']))
+for c, k in rbm.RB_FOR.items():
+    if c not in M or k not in rbm.RB: err.append(('rbasics for', c, k))
 COMB = d.COMB
 _seen = set()
 for t, (c, _) in COMB['addon'].items():
@@ -119,7 +131,8 @@ data = ('/* Card data, generated from the course extract. Fields: n name, a alia
         '   dec decision helpers, deck "tool" for the toolbox deck. DEC = decision cards, TRAPS = trap cards. */\n'
         f'const LVL={j(lr.LVL)};\nconst LEARN={j(LEARN)};\nconst FIGS={j(fg.FIGS)};\n'
         f'const EXAMPLES={j(EXAMPLES)};\nconst QUIZ={j(qz.QUIZ)};\n'
+        f'const RB={j(rbm.RB)};\nconst RBFIGS={j(rbm.RFIGS)};\nconst RBCSV={j(rbm.CSV)};\nconst RB_FOR={j(rbm.RB_FOR)};\n'
         f'const SRC={j(d.SRC)};\nconst RESP={j(d.RESP)};\nconst TAGS={j(d.TAGS)};\nconst M={j(M)};\nconst DEC={j(DEC)};\nconst TRAPS={j(TRAPS)};\nconst GUIDE={j(GUIDE)};\nconst COMB={j(COMB)};\n')
 s = open('template.html').read().replace('/*__DATA__*/', data).replace('/*__APP__*/', open('app.js').read())
 open(sys.argv[2], 'w').write(s)
-print('ok', len(EXAMPLES), 'examples', len(qz.QUIZ), 'quiz', len(LEARN), 'lessons', len(M), 'cards', sum(1 for m in M.values() if m.get('deck')), 'toolbox', len(DEC), 'decisions', len(TRAPS), 'traps', len(s), 'bytes')
+print('ok', len(EXAMPLES), 'examples', len(qz.QUIZ), 'quiz', len(LEARN), 'lessons', len(rbm.RB), 'R basics', len(M), 'cards', sum(1 for m in M.values() if m.get('deck')), 'toolbox', len(DEC), 'decisions', len(TRAPS), 'traps', len(s), 'bytes')

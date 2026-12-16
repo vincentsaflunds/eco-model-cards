@@ -48,6 +48,10 @@ sub('<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<meta property="og:title" content="Ecological model cards">\n'
     '<meta property="og:description" content="Tick what your data looks like and see which statistical models fit. Unofficial study aid.">')
 
+# 5. R Basics: no claude.ai downloads capability on the website; the page falls back to a normal browser download.
+sub("const rbDLP=(window.claude&&typeof window.claude.use==='function')?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);",
+    "const rbDLP=Promise.resolve(null);")
+
 assert "window.claude" not in h
 pathlib.Path(out).parent.mkdir(parents=True, exist_ok=True)
 pathlib.Path(out).write_text(h, encoding="utf-8")

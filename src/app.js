@@ -106,7 +106,7 @@ function openCard(id){
  <div class="sec"><h3>Assumes</h3>${li(m.as_)}</div>
  <div class="sec"><h3>Breaks when</h3><p>${m.br}</p></div>
  <div class="sec"><h3>How to check it</h3><p>${m.chk}</p></div>
- <div class="sec"><h3>In R</h3><div><pre><code id="code"></code></pre><button class="copy" id="copy" data-id="${id}">Copy code</button> <span class="src">Package: ${m.pkg}</span></div></div>
+ <div class="sec"><h3>In R</h3><div><pre><code id="code"></code></pre><button class="copy" id="copy" data-id="${id}">Copy code</button> <span class="src">Package: ${m.pkg}</span><p class="rbhint">New to R? <button class="linkbtn" data-rb="${RB_FOR[id]||'tour'}">R Basics: ${RB[RB_FOR[id]||'tour'].n}</button></p></div></div>
  ${EXAMPLES[id]?exHTML(EXAMPLES[id]):''}
  ${[['Simpler',r=>M[r].d<m.d],['Same level',r=>M[r].d===m.d],['More complex',r=>M[r].d>m.d]].map(([h,f])=>{const l=m.rel.filter(r=>M[r]).filter(f);return l.length?`<div class="sec"><h3>${h}</h3><div class="rel">${l.map(r=>`<button data-o="${r}" style="--c:${col(M[r])}">${M[r].n}</button>`).join('')}</div></div>`:''}).join('')}
  <div class="sec"><h3>Did you know?</h3><p class="funbox">${m.fun}</p></div>
@@ -251,6 +251,7 @@ function openCredits(){
  <div class="sec"><h3>Study notes</h3><p>"Ecological Modelling 101" plain-language study notes by Ana Pedroso, hosted on the <a href="https://tiagoamarques.github.io/EcologicalModelling/" target="_blank" rel="noopener">course website</a>. Cards cite them as "Study notes".</p></div>
  <div class="sec"><h3>Classes cited</h3><ul>${codes}</ul></div>
  <div class="sec"><h3>General knowledge</h3><p>Anything not from the course material is marked "general knowledge" on the card or lesson where it appears, for example most R package suggestions for models the course did not code.</p></div>
+ <div class="sec"><h3>R Basics</h3><p>The six R Basics starter cards are general knowledge, not from the lectures. Their bird survey data (birds.csv) are made up for practice, and the R output shown on them was produced by running the code in R 4.3.3.</p></div>
  <div class="sec"><h3>Worked examples</h3><p>All worked examples use simulated data, so the true answer is known. They are not course data, even when the story borrows a class example.</p></div>
  <div class="sec"><h3>Published work cited</h3><p>From the course: Broman &amp; Woo 2018 (tidy data), Cohen 1994, Silberzahn et al. 2018, Stanton-Geddes et al. 2014, Martin et al. 2005, Royle 2004, MacKenzie et al. 2002, Lobo et al. 2008, Miller et al. 2013, Bouchet et al. 2019, Marques et al. 2019, Langrock et al. 2014, Fieberg et al. 2021, Moore 2016. Other references on the cards (for example Dail &amp; Madsen 2011, Besag 1974, Besag, York &amp; Mollié 1991, Ferrari &amp; Cribari-Neto 2004) are general knowledge.</p></div>
  <div class="sec"><h3>Licence</h3><p>The card and lesson text may be shared and adapted for non-commercial purposes, with credit (<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>). The code is MIT licensed. Course material quoted here belongs to its authors and is not covered by either licence.</p></div>
@@ -296,9 +297,9 @@ document.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if
  if(j.dataset.jump==='top'){scrollTo({top:0,behavior:'smooth'});return}
  const el=$(j.dataset.jump);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
 const navCounts=()=>{const set=(id,v)=>{const n=$(id);if(n)n.textContent=v};
- set('n-main',mainIds.length);set('n-classic',classicIds.length);set('n-tool',toolIds.length);set('n-decide',Object.keys(DEC).length);set('n-traps',TRAPS.length);set('n-learn',Object.keys(LEARN).length)};
+ set('n-main',mainIds.length);set('n-classic',classicIds.length);set('n-tool',toolIds.length);set('n-decide',Object.keys(DEC).length);set('n-traps',TRAPS.length);set('n-learn',Object.keys(LEARN).length);set('n-rb',Object.keys(RB).length)};
 navCounts();
-if('IntersectionObserver' in window){const secs=['go-main','go-classic','go-tool','go-decide','learn','go-traps'].map(id=>$(id)).filter(Boolean);
+if('IntersectionObserver' in window){const secs=['go-main','go-classic','go-tool','go-decide','rbasics','learn','go-traps'].map(id=>$(id)).filter(Boolean);
  const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){document.querySelectorAll('.decknav [data-jump]').forEach(b=>{const on=b.dataset.jump===en.target.id;b.setAttribute('aria-current',on);if(on){const w=b.parentElement;w.scrollTo({left:b.offsetLeft-w.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}})}})},{rootMargin:'-70px 0px -70% 0px'});
  secs.forEach(s=>io.observe(s))}
 const close=()=>{if(ov.hidden)return;ov.hidden=true;if(pushed){pushed=false;history.back()}else if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
@@ -331,7 +332,57 @@ document.addEventListener('click',e=>{
  if(e.target.id==='copy'){const id=e.target.dataset.id;navigator.clipboard?.writeText(M[id]?.code||'').then(()=>{e.target.textContent='Copied'},()=>{e.target.textContent='Select the code to copy'})}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
-const route=()=>{const h=location.hash;if(!h||h==='#'){if(!ov.hidden){pushed=false;close()}}else if(h.startsWith('#card-')&&M[h.slice(6)])openCard(h.slice(6));else if(h.startsWith('#decide-')&&DEC[h.slice(8)])openHelp(h.slice(8));else if(h.startsWith('#lesson-')&&LEARN[h.slice(8)])openLesson(h.slice(8));else if(h==='#quiz')openQuiz();else if(h==='#credits')openCredits();else if(h==='#feedback')openFeedback('')};
+/* R Basics deck: six Level 0 starter lessons, base R, one made-up dataset (RBCSV) */
+const RBK=Object.keys(RB);
+let rbDone={};try{rbDone=JSON.parse(localStorage.getItem('emc-rb')||'{}')||{}}catch(e){}
+const rbQ={};
+const rbCards=()=>{$('rbdeck').innerHTML=RBK.map((k,i)=>{const L=RB[k],dn=rbDone[k];return `<button class="lcard rb" data-rb="${k}"><span class="num">Starter card ${i+1}</span><h3>${L.n}</h3><p>${esc(L.w)}</p>${dn!=null?`<span class="rbdone">✓ Quiz done: ${dn} of ${L.quiz.length}</span>`:''}</button>`}).join('')};
+const rbRows=RBCSV.trim().split('\n').map(l=>l.split(','));
+const rbBtns='<div class="rbbtns"><button type="button" data-rbdl>Download birds.csv</button><button type="button" data-rbcsv>Copy CSV text</button></div><textarea class="rbta" readonly hidden aria-label="birds.csv as text"></textarea>';
+$('rbdata').innerHTML=`<h3>Practice data: birds.csv</h3><p>Every starter card uses the same made-up bird survey: ${rbRows.length-1} sites, one row each.</p>
+<dl class="rbcols"><dt>site</dt><dd>site name, S01 to S30</dd><dt>habitat</dt><dd>forest, farmland or town</dd><dt>trees</dt><dd>tree cover, % of the site (2 missing)</dd><dt>birds</dt><dd>number of birds counted</dd><dt>woodpecker</dt><dd>1 = a woodpecker was seen, 0 = not</dd></dl>
+${rbBtns}<details><summary>See all ${rbRows.length-1} rows</summary><div class="rbtab"><table><thead><tr>${rbRows[0].map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rbRows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details><p class="src">Made up for practice (simulated in R). General knowledge, not from your lectures.</p>`;
+rbCards();
+const rbDLP=(window.claude&&typeof window.claude.use==='function')?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+let rbDL=null;rbDLP.then(x=>{rbDL=x});
+const rbFallback=b=>{const ta=b.closest('.rbbtns').nextElementSibling;ta.value=RBCSV;ta.hidden=false;ta.focus();ta.select()};
+function rbDownload(b){
+ if(rbDL){rbDL.save({filename:'birds.csv',data:RBCSV}).then(()=>alertLine('birds.csv saved. Move it into your course folder.'),e=>{if(e&&e.code==='declined')return;alertLine('Download is not available here. Copy the text below, paste it into Notepad and save it as birds.csv.');rbFallback(b)});return}
+ try{const u=URL.createObjectURL(new Blob([RBCSV],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='birds.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);alertLine('Downloading birds.csv. Nothing happened? Use "Copy CSV text" instead.')}catch(e){rbFallback(b)}
+}
+function rbQuizHTML(k){
+ const L=RB[k],st2=rbQ[k];let right=0,done=0;
+ const qs=L.quiz.map((q,qi)=>{const pk=st2.p[qi],ord=st2.o[qi];if(pk!=null){done++;if(pk===q.a)right++}
+  return `<div class="rbq"><p>${qi+1}. ${q.q}</p>${ord.map(oi=>{const cls=pk==null?'':oi===q.a?' ok':oi===pk?' no':' dim';return `<button type="button" class="rbopt${cls}" data-rbq="${k}:${qi}:${oi}" ${pk!=null?'aria-disabled="true"':''}>${pk!=null&&oi===q.a?'✓ ':pk!=null&&oi===pk?'✗ ':''}${esc(q.opts[oi])}</button>`}).join('')}${pk!=null?`<p class="rbwhy"><b>${pk===q.a?'Right!':'Not quite.'}</b> ${q.why}</p>`:''}</div>`}).join('');
+ return qs+`<p class="rbscore" role="status">${done===L.quiz.length?`You got ${right} of ${L.quiz.length}. ${right===L.quiz.length?'Well done!':'Read the explanations, then try the code yourself.'}`:`${done} of ${L.quiz.length} answered`}</p>`;
+}
+function openRB(k){
+ const L=RB[k];if(!L)return;const i=RBK.indexOf(k),prev=RBK[i-1],next=RBK[i+1];
+ rbQ[k]={p:L.quiz.map(()=>null),o:L.quiz.map(q=>shuffle(q.opts.map((_,j)=>j)))};
+ sheet.style.setProperty('--c','var(--rb)');
+ const step=(s,j)=>`<div class="sec rbstep"><h3><span class="rbn">${j+1}</span>${s.t}</h3><div>${s.say?`<p>${s.say}</p>`:''}${s.dl?rbBtns:''}${s.code?`<pre><code>${esc(s.code)}</code></pre><button class="copy" data-rbcopy="${k}:${j}">Copy code</button>`:''}${s.out?`<span class="rblab">${s.code?'R prints':'In the file'}</span><pre class="rbout"><code>${esc(s.out.replace(/^\n+|\s+$/g,''))}</code></pre>`:''}${s.fig?`${s.code?'<span class="rblab">R draws</span>':''}${RBFIGS[s.fig]}`:''}${s.mean?`<p class="rbmean"><b>What it means.</b> ${s.mean}</p>`:''}</div></div>`;
+ const keep=[...L.cards.map(c=>`<button data-o="${c}" style="--c:${col(M[c])}">${M[c].n}</button>`),...L.learn.map(x=>`<button class="helpbtn" data-lesson="${x}">Learn: ${LEARN[x].n}</button>`)].join('');
+ sheet.innerHTML=`<div class="top"><div><small>R Basics · Level 0 · Starter card ${i+1} of ${RBK.length} · General knowledge</small><h2 id="stitle">${L.n}</h2><p><b>Goal:</b> ${L.goal}</p></div><button class="x" data-close aria-label="Close">×</button></div>
+ ${L.steps.map(step).join('')}
+ <div class="sec"><h3>Common mistake</h3><div class="rbmis"><b>${L.mistake.t}</b><pre><code>${esc(L.mistake.code)}</code></pre>${L.mistake.err?`<span class="rblab">R says</span><pre class="rbout err"><code>${esc(L.mistake.err)}</code></pre>`:''}<p><b>Fix:</b> ${L.mistake.fix}</p></div></div>
+ <div class="sec"><h3>Mini-quiz</h3><div class="rbquiz" id="rbquiz">${rbQuizHTML(k)}</div></div>
+ ${keep?`<div class="sec"><h3>Keep going</h3><div class="rel">${keep}</div></div>`:''}
+ <div class="sec"><h3>Source</h3><div class="src"><p>General knowledge, not from your lectures. The bird data are made up for practice. Base R only: no extra packages needed.</p><p style="margin-top:8px"><button class="linkbtn" data-fb="">Spotted an error on this card? Tell us</button></p></div></div>
+ <div class="lnav">${prev?`<button class="helpbtn" data-rb="${prev}">← ${RB[prev].n}</button>`:'<span></span>'}${next?`<button class="helpbtn" data-rb="${next}">Next: ${RB[next].n} →</button>`:`<button class="helpbtn" data-jump-learn>Next: the Learn deck →</button>`}</div>`;
+ showOv();sheet.querySelector('.x').focus();ov.scrollTop=0;
+ setHash('#r-'+k);
+}
+document.addEventListener('click',e=>{
+ const r=e.target.closest('[data-rb]');if(r){openRB(r.dataset.rb);return}
+ const q=e.target.closest('[data-rbq]');if(q){const [k,qi,oi]=q.dataset.rbq.split(':');const s2=rbQ[k];if(!s2||s2.p[+qi]!=null)return;s2.p[+qi]=+oi;$('rbquiz').innerHTML=rbQuizHTML(k);
+  if(s2.p.every(x=>x!=null)){rbDone[k]=s2.p.filter((x,j)=>x===RB[k].quiz[j].a).length;try{localStorage.setItem('emc-rb',JSON.stringify(rbDone))}catch(e2){}rbCards()}
+  const nb=$('rbquiz').querySelectorAll('.rbq')[+qi];if(nb){const w=nb.querySelector('.rbwhy');if(w)w.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
+ const c=e.target.closest('[data-rbcopy]');if(c){const [k,j]=c.dataset.rbcopy.split(':');const code=RB[k].steps[+j].code;(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>{c.textContent='Copied'},()=>{c.textContent='Select the code to copy'});return}
+ if(e.target.closest('[data-rbdl]')){rbDownload(e.target.closest('[data-rbdl]'));return}
+ const v=e.target.closest('[data-rbcsv]');if(v){(navigator.clipboard?navigator.clipboard.writeText(RBCSV):Promise.reject()).then(()=>alertLine('Copied. Paste it into Notepad (or TextEdit as plain text) and save it as birds.csv.'),()=>rbFallback(v));return}
+ if(e.target.closest('[data-jump-learn]')){close();setTimeout(()=>$('learn').scrollIntoView({behavior:'smooth',block:'start'}),60)}
+});
+const route=()=>{const h=location.hash;if(!h||h==='#'){if(!ov.hidden){pushed=false;close()}}else if(h.startsWith('#card-')&&M[h.slice(6)])openCard(h.slice(6));else if(h.startsWith('#decide-')&&DEC[h.slice(8)])openHelp(h.slice(8));else if(h.startsWith('#lesson-')&&LEARN[h.slice(8)])openLesson(h.slice(8));else if(h.startsWith('#r-')&&RB[h.slice(3)])openRB(h.slice(3));else if(h==='#quiz')openQuiz();else if(h==='#credits')openCredits();else if(h==='#feedback')openFeedback('')};
 addEventListener('hashchange',route);
 draw();route();
 }
