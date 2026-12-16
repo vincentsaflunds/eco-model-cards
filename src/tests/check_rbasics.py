@@ -4,7 +4,7 @@ import importlib.util, json, os, subprocess, sys, tempfile
 here = os.path.dirname(os.path.abspath(__file__)); src = os.path.dirname(here)
 sp = importlib.util.spec_from_file_location('rbasics', os.path.join(src, 'rbasics.py')); rb = importlib.util.module_from_spec(sp); sp.loader.exec_module(rb)
 blocks = [(k, i, s['code']) for k, l in rb.RB.items() for i, s in enumerate(l['steps']) if s['code'] and s['run']]
-r = ['options(width = 60)', 'outs <- list()']
+r = ['options(width = 60)', 'pdf(NULL)  # plots go nowhere, no Rplots.pdf', 'outs <- list()']
 for k, i, code in blocks:
     r.append(f'outs[[{json.dumps(k + str(i))}]] <- paste(capture.output(source(textConnection({json.dumps(code)}), print.eval = TRUE, echo = FALSE)), collapse = "\\n")')
 r.append('writeLines(jsonlite_free <- vapply(names(outs), function(n) paste0("@@", n, "\\n", outs[[n]]), ""))')
