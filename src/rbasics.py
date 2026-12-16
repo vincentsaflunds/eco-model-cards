@@ -124,18 +124,26 @@ def fig_render():
     s += '<defs><marker id="rbarr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>'
     return svg(s, 320, 190, 'One Quarto file renders to a web page, a Word file or a PDF, depending on the format line')
 
-RFIGS = {'rstudio': fig_rstudio(), 'hist': fig_hist(), 'box': fig_box(), 'scatter': fig_scatter(), 'folder': fig_folder(), 'render': fig_render()}
+def fig_shot():
+    import base64
+    b = base64.b64encode(open(os.path.join(HERE, 'rbasics', 'rstudio-labelled.webp'), 'rb').read()).decode()
+    return (f'<figure class="rbfig"><img class="rbshot" src="data:image/webp;base64,{b}" width="1400" height="891" loading="lazy" '
+            'alt="A real RStudio window with the four panes labelled: 1 Script top left, 2 Console bottom left, 3 Environment top right, 4 Files, Plots and Help bottom right">'
+            '<figcaption>The real thing: RStudio on Windows. Here the Script pane shows a Quarto document; a plain R script sits in the same place. '
+            'Your panes may be arranged differently (Tools › Global Options › Pane Layout).</figcaption></figure>')
+
+RFIGS = {'rsshot': fig_shot(), 'rstudio': fig_rstudio(), 'hist': fig_hist(), 'box': fig_box(), 'scatter': fig_scatter(), 'folder': fig_folder(), 'render': fig_render()}
 
 # ---------- lessons ----------
 def S(**k):
-    k.setdefault('code', ''); k.setdefault('out', ''); k.setdefault('setup', ''); k.setdefault('fig', ''); k.setdefault('run', True); k.setdefault('mean', '')
+    k.setdefault('code', ''); k.setdefault('out', ''); k.setdefault('setup', ''); k.setdefault('fig', ''); k.setdefault('fig2', ''); k.setdefault('run', True); k.setdefault('mean', '')
     return k
 
 RB = {}
 RB['tour'] = dict(n='RStudio tour', w='Console vs script, objects, <-, functions and ?help.',
  goal='Find your way around RStudio and run your first lines of R.',
  steps=[
-  S(t='Four panes', say='R is the engine that does the sums. RStudio is the dashboard you look at. It has four panes (boxes).', fig='rstudio',
+  S(t='Four panes', say='R is the engine that does the sums. RStudio is the dashboard you look at. It has four panes (boxes):', fig='rsshot', fig2='rstudio',
     mean='Write code in the <b>Script</b> (File › New File › R Script) and save it. Put the cursor on a line and press <b>Ctrl+Enter</b> (Cmd+Enter on a Mac): RStudio sends that line to the <b>Console</b>, where R runs it and prints the answer. The <b>Environment</b> lists everything you have stored. Plots and help pages appear bottom right.'),
   S(t='Store a value', say='Type this in your script and run both lines.', code='x <- 5\nx * 2', out='[1] 10',
     mean='<code>&lt;-</code> stores the value 5 under the name x. Read it as "x gets 5". The first line prints nothing; x just appears in the Environment pane. The second line uses x. The <code>[1]</code> only means "first value of the answer". Shortcut for <code>&lt;-</code>: Alt and minus (Option and minus on a Mac).'),
